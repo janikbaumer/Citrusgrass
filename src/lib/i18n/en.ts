@@ -120,7 +120,7 @@ const en = {
   "login.signUp": "Sign up",
   "login.forgotPassword": "Forgot password?",
   "login.enterEmailFirst": "Enter your email above first.",
-  "login.resetEmailSent": "Password reset email sent - check your inbox.",
+  "login.resetEmailSent": "Password reset email sent - please check your inbox, including your spam folder.",
 
   // src/app/register/page.tsx
   "register.whichAreYou": "Which are you?",

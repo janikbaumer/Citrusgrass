@@ -110,7 +110,7 @@ const de: Record<TranslationKey, string> = {
   "login.signUp": "Registrieren",
   "login.forgotPassword": "Passwort vergessen?",
   "login.enterEmailFirst": "Bitte gib zuerst deine E-Mail-Adresse oben ein.",
-  "login.resetEmailSent": "E-Mail zum Zurücksetzen des Passworts gesendet - bitte prüfe dein Postfach.",
+  "login.resetEmailSent": "E-Mail zum Zurücksetzen des Passworts gesendet - bitte prüfe dein Postfach, auch den Spam-Ordner.",
 
   "register.whichAreYou": "Was bist du?",
   "register.pickRoleFirst": "Wähle zuerst eine Rolle, damit wir dein Konto richtig einrichten können.",
