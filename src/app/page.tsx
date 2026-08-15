@@ -56,7 +56,7 @@ export default function Home() {
     <>
       <SiteHeader />
 
-      {!loading && !user && (
+      {!user && (
       <main className="flex flex-1 flex-col">
         <section className="flex flex-col items-center gap-10 px-6 py-10 text-center sm:py-16">
           <HandoffIllustration className="h-auto w-full max-w-md" />
