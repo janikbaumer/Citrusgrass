@@ -24,7 +24,7 @@ async function deleteRefs(refs: DocumentReference[]): Promise<void> {
 }
 
 export async function deleteAccountData(uid: string, role: UserRole): Promise<void> {
-  if (role === "homeowner") {
+  if (role === "landlord") {
     const propertiesSnapshot = await getDocs(
       query(collection(db, "properties"), where("ownerId", "==", uid))
     );
@@ -41,7 +41,7 @@ export async function deleteAccountData(uid: string, role: UserRole): Promise<vo
     await deleteRefs(propertiesSnapshot.docs.map((d) => d.ref));
   } else {
     const applicationsSnapshot = await getDocs(
-      query(collection(db, "applications"), where("renterId", "==", uid))
+      query(collection(db, "applications"), where("tenantId", "==", uid))
     );
     await deleteRefs(applicationsSnapshot.docs.map((d) => d.ref));
   }

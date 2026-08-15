@@ -12,14 +12,14 @@ import type { UserRole } from "@/lib/types";
 import type { TranslationKey } from "@/lib/i18n/en";
 
 const LINKS: Record<UserRole, { href: string; labelKey: TranslationKey }[]> = {
-  renter: [
-    { href: "/renter/dashboard", labelKey: "roleNav.dashboard" },
+  tenant: [
+    { href: "/tenant/dashboard", labelKey: "roleNav.dashboard" },
     { href: "/browse", labelKey: "publicHeader.browse" },
-    { href: "/renter/listings", labelKey: "roleNav.applications" },
+    { href: "/tenant/listings", labelKey: "roleNav.applications" },
   ],
-  homeowner: [
-    { href: "/homeowner/dashboard", labelKey: "roleNav.dashboard" },
-    { href: "/homeowner/properties", labelKey: "roleNav.properties" },
+  landlord: [
+    { href: "/landlord/dashboard", labelKey: "roleNav.dashboard" },
+    { href: "/landlord/properties", labelKey: "roleNav.properties" },
   ],
 };
 

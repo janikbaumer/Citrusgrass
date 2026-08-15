@@ -9,7 +9,7 @@ service cloud.firestore {
       // Anyone with the direct link can view a single property (the apply
       // page) - this always worked regardless of isPubliclyListed, and
       // still does. The collection can be listed either by its owner
-      // (their own /homeowner/properties dashboard) or, as of the public
+      // (their own /landlord/properties dashboard) or, as of the public
       // /browse page, by anyone querying for publicly-listed + active
       // properties specifically - the query itself must filter on both
       // fields for Firestore to prove this rule is satisfied for a list.
@@ -45,21 +45,21 @@ service cloud.firestore {
 
     match /applications/{applicationId} {
       // Covers both get and list; Firestore evaluates this per-document for
-      // list queries too, so a renter's "my applications" query and an
+      // list queries too, so a tenant's "my applications" query and an
       // owner's "applications for this property" query both work.
       allow read: if request.auth != null &&
-        (request.auth.uid == resource.data.renterId || request.auth.uid == resource.data.ownerId);
+        (request.auth.uid == resource.data.tenantId || request.auth.uid == resource.data.ownerId);
       allow create: if request.auth != null &&
-        request.auth.uid == request.resource.data.renterId &&
+        request.auth.uid == request.resource.data.tenantId &&
         request.resource.data.ownerId ==
           get(/databases/$(database)/documents/properties/$(request.resource.data.propertyId)).data.ownerId;
       allow update: if request.auth != null && (
         request.auth.uid == resource.data.ownerId ||
-        (request.auth.uid == resource.data.renterId &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['renter']))
+        (request.auth.uid == resource.data.tenantId &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tenant']))
       );
       allow delete: if request.auth != null &&
-        (request.auth.uid == resource.data.renterId || request.auth.uid == resource.data.ownerId);
+        (request.auth.uid == resource.data.tenantId || request.auth.uid == resource.data.ownerId);
     }
   }
 }

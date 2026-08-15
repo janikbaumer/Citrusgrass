@@ -2,19 +2,19 @@
 
 import { useRef, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { deleteRenterDocument, uploadRenterDocument, type RenterDocumentType } from "@/lib/user";
+import { deleteTenantDocument, uploadTenantDocument, type TenantDocumentType } from "@/lib/user";
 
 const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
 
 interface DocumentUploadFieldProps {
   uid: string;
-  type: RenterDocumentType;
+  type: TenantDocumentType;
   label: string;
   availableLabel: string;
   hasDocument: boolean;
   // Called after the file itself is uploaded/deleted in Storage - the
   // caller is responsible for updating Firestore (the boolean flag) and
-  // re-syncing any existing applications, since it needs the renter's
+  // re-syncing any existing applications, since it needs the tenant's
   // other current profile field values to build a full snapshot.
   onChange: (hasDocument: boolean) => Promise<void>;
 }
@@ -50,7 +50,7 @@ export function DocumentUploadField({
     setError(null);
     setUploading(true);
     try {
-      await uploadRenterDocument(uid, type, file);
+      await uploadTenantDocument(uid, type, file);
       await onChange(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("common.somethingWrong"));
@@ -63,7 +63,7 @@ export function DocumentUploadField({
     setError(null);
     setUploading(true);
     try {
-      await deleteRenterDocument(uid, type);
+      await deleteTenantDocument(uid, type);
       await onChange(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("common.somethingWrong"));
@@ -97,7 +97,7 @@ export function DocumentUploadField({
               disabled={uploading}
               className="text-xs font-medium text-accent underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {t("renterProfile.replaceDocument")}
+              {t("tenantProfile.replaceDocument")}
             </button>
             <button
               type="button"
@@ -105,7 +105,7 @@ export function DocumentUploadField({
               disabled={uploading}
               className="text-xs font-medium text-danger underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {t("renterProfile.removeDocument")}
+              {t("tenantProfile.removeDocument")}
             </button>
           </span>
         </div>
@@ -116,7 +116,7 @@ export function DocumentUploadField({
           disabled={uploading}
           className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink transition hover:bg-bg disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {uploading ? t("common.saving") : t("renterProfile.uploadDocument")}
+          {uploading ? t("common.saving") : t("tenantProfile.uploadDocument")}
         </button>
       )}
 

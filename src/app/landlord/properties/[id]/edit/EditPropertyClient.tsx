@@ -1,16 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { createProperty } from "@/lib/property";
+import { getProperty, updateProperty } from "@/lib/property";
+import type { Property, PropertyStatus } from "@/lib/types";
 
-export default function NewPropertyPage() {
+export default function EditPropertyClient() {
+  const params = useParams<{ id: string }>();
+  const propertyId = params.id;
   const router = useRouter();
   const { user } = useAuth();
   const { t } = useLanguage();
 
+  const [property, setProperty] = useState<Property | null | undefined>(undefined);
   const [street, setStreet] = useState("");
   const [zipCode, setZipCode] = useState("");
   const [city, setCity] = useState("");
@@ -21,16 +25,35 @@ export default function NewPropertyPage() {
   const [availableFrom, setAvailableFrom] = useState("");
   const [description, setDescription] = useState("");
   const [isPubliclyListed, setIsPubliclyListed] = useState(true);
+  const [status, setStatus] = useState<PropertyStatus>("active");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    getProperty(propertyId).then((result) => {
+      setProperty(result);
+      if (result) {
+        setStreet(result.street || "");
+        setZipCode(result.zipCode || "");
+        setCity(result.city || "");
+        setSizeSqm(String(result.sizeSqm));
+        setRooms(String(result.rooms));
+        setRent(String(result.rent));
+        setAdditionalCosts(String(result.additionalCosts));
+        setAvailableFrom(result.availableFrom || "");
+        setDescription(result.description || "");
+        setIsPubliclyListed(result.isPubliclyListed ?? true);
+        setStatus(result.status ?? "active");
+      }
+    });
+  }, [propertyId]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!user) return;
     setError(null);
     setSubmitting(true);
     try {
-      const propertyId = await createProperty(user.uid, {
+      await updateProperty(propertyId, {
         street,
         zipCode,
         city,
@@ -41,8 +64,9 @@ export default function NewPropertyPage() {
         availableFrom,
         description,
         isPubliclyListed,
+        status,
       });
-      router.push(`/homeowner/properties/${propertyId}`);
+      router.push(`/landlord/properties/${propertyId}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("common.somethingWrong"));
     } finally {
@@ -50,9 +74,21 @@ export default function NewPropertyPage() {
     }
   }
 
+  if (property === undefined) {
+    return <p className="px-6 py-10 sm:py-16 text-center text-muted">{t("common.loading")}</p>;
+  }
+
+  if (property === null) {
+    return <p className="px-6 py-10 sm:py-16 text-center text-muted">{t("common.propertyNotFound")}</p>;
+  }
+
+  if (user && property.ownerId !== user.uid) {
+    return <p className="px-6 py-10 sm:py-16 text-center text-muted">{t("common.notYourProperty")}</p>;
+  }
+
   return (
     <main className="mx-auto w-full max-w-md px-6 py-10 sm:py-16">
-      <h1 className="mb-6 text-center text-2xl font-semibold">{t("homeownerPropertiesNew.title")}</h1>
+      <h1 className="mb-6 text-center text-2xl font-semibold">{t("landlordPropertyEdit.title")}</h1>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
@@ -192,6 +228,34 @@ export default function NewPropertyPage() {
           />
         </div>
 
+        <div>
+          <span className="mb-1 block text-sm font-medium text-ink">{t("property.status")}</span>
+          <div className="flex gap-6">
+            <label className="flex items-center gap-2 text-sm text-ink">
+              <input
+                type="radio"
+                name="status"
+                value="active"
+                checked={status === "active"}
+                onChange={() => setStatus("active")}
+                className="accent-accent"
+              />
+              {t("property.statusActive")}
+            </label>
+            <label className="flex items-center gap-2 text-sm text-ink">
+              <input
+                type="radio"
+                name="status"
+                value="rented"
+                checked={status === "rented"}
+                onChange={() => setStatus("rented")}
+                className="accent-accent"
+              />
+              {t("property.statusRented")}
+            </label>
+          </div>
+        </div>
+
         <div className="flex items-start gap-3 rounded-xl border border-line bg-surface px-3 py-3">
           <input
             id="isPubliclyListed"
@@ -213,7 +277,7 @@ export default function NewPropertyPage() {
           disabled={submitting}
           className="w-full rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {submitting ? t("homeownerPropertiesNew.submitting") : t("homeownerPropertiesNew.submit")}
+          {submitting ? t("common.saving") : t("landlordPropertyEdit.submit")}
         </button>
       </form>
     </main>

@@ -68,9 +68,9 @@ export function DeleteAccountSection() {
     <div className="mt-12 rounded-2xl border border-danger/40 bg-danger-bg p-6">
       <h2 className="text-lg font-semibold text-danger">{t("deleteAccount.title")}</h2>
       <p className="mt-1 text-sm text-ink">
-        {profile?.role === "homeowner"
-          ? t("deleteAccount.warningHomeowner")
-          : t("deleteAccount.warningRenter")}{" "}
+        {profile?.role === "landlord"
+          ? t("deleteAccount.warningLandlord")
+          : t("deleteAccount.warningTenant")}{" "}
         {t("deleteAccount.cannotBeUndone")}
       </p>
 

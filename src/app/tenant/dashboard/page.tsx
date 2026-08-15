@@ -2,15 +2,15 @@
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useRenterApplications } from "@/hooks/useRenterApplications";
-import { RenterPipelineBoard } from "@/components/RenterPipelineBoard";
+import { useTenantApplications } from "@/hooks/useTenantApplications";
+import { TenantPipelineBoard } from "@/components/TenantPipelineBoard";
 import { displayName } from "@/lib/types";
 import { EmptyStateIllustration } from "@/components/illustrations/EmptyStateIllustration";
 
-export default function RenterDashboardPage() {
+export default function TenantDashboardPage() {
   const { user, profile } = useAuth();
   const { t } = useLanguage();
-  const applications = useRenterApplications(user?.uid);
+  const applications = useTenantApplications(user?.uid);
 
   return (
     <main className="mx-auto w-full max-w-5xl px-6 py-10 sm:py-16">
@@ -18,7 +18,7 @@ export default function RenterDashboardPage() {
         <h1 className="text-2xl font-semibold">
           {t("common.welcome")} {profile && displayName(profile)}
         </h1>
-        <p className="text-muted">{t("renterDashboard.subtitle")}</p>
+        <p className="text-muted">{t("tenantDashboard.subtitle")}</p>
       </div>
 
       {applications === null && <p className="text-center text-muted">{t("common.loading")}</p>}
@@ -31,7 +31,7 @@ export default function RenterDashboardPage() {
       )}
 
       {applications && applications.length > 0 && (
-        <RenterPipelineBoard applications={applications} />
+        <TenantPipelineBoard applications={applications} />
       )}
     </main>
   );

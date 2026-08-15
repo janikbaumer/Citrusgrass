@@ -4,7 +4,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { ChangePasswordSection } from "@/components/ChangePasswordSection";
 import { DeleteAccountSection } from "@/components/DeleteAccountSection";
 
-export default function RenterSettingsPage() {
+export default function LandlordSettingsPage() {
   const { t } = useLanguage();
 
   return (

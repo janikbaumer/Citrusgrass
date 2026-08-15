@@ -15,11 +15,11 @@ import type {
   PipelineStatus,
   Property,
   PropertySnapshot,
-  RenterSnapshot,
+  TenantSnapshot,
   UserProfile,
 } from "@/lib/types";
 
-export function buildRenterSnapshot(
+export function buildTenantSnapshot(
   profile: Pick<
     UserProfile,
     | "firstName"
@@ -33,8 +33,8 @@ export function buildRenterSnapshot(
     | "hasIdDocument"
     | "hasSalaryStatement"
   >
-): RenterSnapshot {
-  const snapshot: RenterSnapshot = {
+): TenantSnapshot {
+  const snapshot: TenantSnapshot = {
     firstName: profile.firstName,
     lastName: profile.lastName,
     email: profile.email,
@@ -64,12 +64,12 @@ export function buildPropertySnapshot(property: Property): PropertySnapshot {
 
 export async function findExistingApplication(
   propertyId: string,
-  renterId: string
+  tenantId: string
 ): Promise<Application | null> {
   const q = query(
     collection(db, "applications"),
     where("propertyId", "==", propertyId),
-    where("renterId", "==", renterId),
+    where("tenantId", "==", tenantId),
     limit(1)
   );
   const snapshot = await getDocs(q);
@@ -78,19 +78,19 @@ export async function findExistingApplication(
   return { id: found.id, ...(found.data() as Omit<Application, "id">) };
 }
 
-// Re-syncs a renter's snapshot on every application they've submitted,
-// called whenever they save their own profile (see src/app/renter/profile/page.tsx).
-// Not a live join - the applications security rule only lets a renter
+// Re-syncs a tenant's snapshot on every application they've submitted,
+// called whenever they save their own profile (see src/app/tenant/profile/page.tsx).
+// Not a live join - the applications security rule only lets a tenant
 // update this one field on their own applications - but keeps the
-// homeowner-visible data as fresh as the renter's last profile save
+// landlord-visible data as fresh as the tenant's last profile save
 // instead of permanently frozen at apply-time.
-export async function resyncRenterSnapshot(renterId: string, renter: RenterSnapshot): Promise<void> {
-  const q = query(collection(db, "applications"), where("renterId", "==", renterId));
+export async function resyncTenantSnapshot(tenantId: string, tenant: TenantSnapshot): Promise<void> {
+  const q = query(collection(db, "applications"), where("tenantId", "==", tenantId));
   const snapshot = await getDocs(q);
   if (snapshot.empty) return;
   const batch = writeBatch(db);
   snapshot.docs.forEach((docSnapshot) => {
-    batch.update(docSnapshot.ref, { renter });
+    batch.update(docSnapshot.ref, { tenant });
   });
   await batch.commit();
 }
@@ -98,8 +98,8 @@ export async function resyncRenterSnapshot(renterId: string, renter: RenterSnaps
 export async function createApplication(
   propertyId: string,
   ownerId: string,
-  renterId: string,
-  renter: RenterSnapshot,
+  tenantId: string,
+  tenant: TenantSnapshot,
   propertySnapshot: PropertySnapshot,
   // Set only when this application starts from booking a viewing slot
   // (src/lib/viewingSlot.ts) rather than applying directly - status starts
@@ -110,8 +110,8 @@ export async function createApplication(
   const data: Omit<Application, "id"> = {
     propertyId,
     ownerId,
-    renterId,
-    renter,
+    tenantId,
+    tenant,
     propertySnapshot,
     status: viewing ? "viewing_requested" : "application_received",
     createdAt: now,

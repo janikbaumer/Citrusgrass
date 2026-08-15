@@ -71,21 +71,21 @@ export default function Home() {
 
           <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
             <Link
-              href="/register?role=homeowner"
+              href="/register?role=landlord"
               className="group flex flex-col items-center gap-2 rounded-2xl bg-surface p-8 shadow-warm-sm transition hover:shadow-warm"
             >
               <HouseIcon className="h-10 w-10" />
-              <span className="text-lg font-medium">{t("home.homeownerCardTitle")}</span>
-              <span className="text-sm text-muted">{t("home.homeownerCardSubtitle")}</span>
+              <span className="text-lg font-medium">{t("home.landlordCardTitle")}</span>
+              <span className="text-sm text-muted">{t("home.landlordCardSubtitle")}</span>
             </Link>
 
             <Link
-              href="/register?role=renter"
+              href="/register?role=tenant"
               className="group flex flex-col items-center gap-2 rounded-2xl bg-surface p-8 shadow-warm-sm transition hover:shadow-warm"
             >
               <KeyIcon className="h-10 w-10" />
-              <span className="text-lg font-medium">{t("home.renterCardTitle")}</span>
-              <span className="text-sm text-muted">{t("home.renterCardSubtitle")}</span>
+              <span className="text-lg font-medium">{t("home.tenantCardTitle")}</span>
+              <span className="text-sm text-muted">{t("home.tenantCardSubtitle")}</span>
             </Link>
           </div>
 
@@ -147,24 +147,24 @@ export default function Home() {
               <div>
                 <div className="mb-3 flex items-center gap-2">
                   <HouseIcon className="h-6 w-6" />
-                  <h3 className="font-medium text-ink">{t("landing.homeownerStepsTitle")}</h3>
+                  <h3 className="font-medium text-ink">{t("landing.landlordStepsTitle")}</h3>
                 </div>
                 <ol className="list-inside list-decimal space-y-2 text-sm text-muted">
-                  <li>{t("landing.homeownerStep1")}</li>
-                  <li>{t("landing.homeownerStep2")}</li>
-                  <li>{t("landing.homeownerStep3")}</li>
+                  <li>{t("landing.landlordStep1")}</li>
+                  <li>{t("landing.landlordStep2")}</li>
+                  <li>{t("landing.landlordStep3")}</li>
                 </ol>
               </div>
 
               <div>
                 <div className="mb-3 flex items-center gap-2">
                   <KeyIcon className="h-6 w-6" />
-                  <h3 className="font-medium text-ink">{t("landing.renterStepsTitle")}</h3>
+                  <h3 className="font-medium text-ink">{t("landing.tenantStepsTitle")}</h3>
                 </div>
                 <ol className="list-inside list-decimal space-y-2 text-sm text-muted">
-                  <li>{t("landing.renterStep1")}</li>
-                  <li>{t("landing.renterStep2")}</li>
-                  <li>{t("landing.renterStep3")}</li>
+                  <li>{t("landing.tenantStep1")}</li>
+                  <li>{t("landing.tenantStep2")}</li>
+                  <li>{t("landing.tenantStep3")}</li>
                 </ol>
               </div>
             </div>

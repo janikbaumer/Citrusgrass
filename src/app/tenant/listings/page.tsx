@@ -2,19 +2,19 @@
 
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useRenterApplications } from "@/hooks/useRenterApplications";
-import { formatPropertyAddress, formatPropertySummary, getRenterStatusLabels } from "@/lib/types";
+import { useTenantApplications } from "@/hooks/useTenantApplications";
+import { formatPropertyAddress, formatPropertySummary, getTenantStatusLabels } from "@/lib/types";
 import { EmptyStateIllustration } from "@/components/illustrations/EmptyStateIllustration";
 
-export default function RenterListingsPage() {
+export default function TenantListingsPage() {
   const { user } = useAuth();
   const { t } = useLanguage();
-  const applications = useRenterApplications(user?.uid);
-  const renterStatusLabels = getRenterStatusLabels(t);
+  const applications = useTenantApplications(user?.uid);
+  const tenantStatusLabels = getTenantStatusLabels(t);
 
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-10 sm:py-16">
-      <h1 className="mb-6 text-2xl font-semibold">{t("renterListings.title")}</h1>
+      <h1 className="mb-6 text-2xl font-semibold">{t("tenantListings.title")}</h1>
 
       {applications === null && <p className="text-muted">{t("common.loading")}</p>}
 
@@ -49,7 +49,7 @@ export default function RenterListingsPage() {
                 <p className="mt-1 text-sm text-danger">{t("common.listingUnavailable")}</p>
               )}
               <p className="mt-1 text-sm text-ink">
-                {t("renterListings.status")} <span className="font-medium">{renterStatusLabels[application.status]}</span>
+                {t("tenantListings.status")} <span className="font-medium">{tenantStatusLabels[application.status]}</span>
               </p>
             </li>
           );

@@ -7,11 +7,11 @@ import { updateUserProfile } from "@/lib/user";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import type { LandlordType } from "@/lib/types";
 
-export default function HomeownerProfilePage() {
+export default function LandlordProfilePage() {
   const { user, profile } = useAuth();
   const { t } = useLanguage();
 
-  // The homeowner layout only renders this page once `profile` is loaded,
+  // The landlord layout only renders this page once `profile` is loaded,
   // so these initial values are always accurate on first render.
   const [firstName, setFirstName] = useState(profile?.firstName || "");
   const [lastName, setLastName] = useState(profile?.lastName || "");
@@ -41,7 +41,7 @@ export default function HomeownerProfilePage() {
 
   return (
     <main className="mx-auto w-full max-w-lg px-6 py-10 sm:py-16">
-      <ProfileHeader role="homeowner" />
+      <ProfileHeader role="landlord" />
 
       <form
         onSubmit={handleSubmit}
@@ -77,7 +77,7 @@ export default function HomeownerProfilePage() {
         </div>
 
         <div>
-          <span className="mb-1 block text-sm font-medium text-ink">{t("homeownerProfile.landlordType")}</span>
+          <span className="mb-1 block text-sm font-medium text-ink">{t("landlordProfile.landlordType")}</span>
           <div className="flex gap-6">
             <label className="flex items-center gap-2 text-sm text-ink">
               <input
@@ -88,7 +88,7 @@ export default function HomeownerProfilePage() {
                 onChange={() => setLandlordType("private")}
                 className="accent-accent"
               />
-              {t("homeownerProfile.private")}
+              {t("landlordProfile.private")}
             </label>
             <label className="flex items-center gap-2 text-sm text-ink">
               <input
@@ -99,7 +99,7 @@ export default function HomeownerProfilePage() {
                 onChange={() => setLandlordType("company")}
                 className="accent-accent"
               />
-              {t("homeownerProfile.company")}
+              {t("landlordProfile.company")}
             </label>
           </div>
         </div>

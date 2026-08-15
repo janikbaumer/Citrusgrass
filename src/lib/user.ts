@@ -63,23 +63,23 @@ export async function deleteProfilePicture(uid: string): Promise<void> {
   await deleteObject(ref(storage, `profile-pictures/${uid}`));
 }
 
-// The three private renter-document types a tenant can optionally upload
+// The three private tenant-document types a tenant can optionally upload
 // (debt-register extract, ID/residence permit copy, salary statement) -
 // see storage.rules for the matching per-type paths. No return value,
 // unlike uploadProfilePicture - these documents stay private, so their
-// download URL must never be stored anywhere a homeowner's client could
-// read it. Only a boolean flag on RenterSnapshot is ever shared with them.
-export type RenterDocumentType = "debt-register-documents" | "id-documents" | "salary-statements";
+// download URL must never be stored anywhere a landlord's client could
+// read it. Only a boolean flag on TenantSnapshot is ever shared with them.
+export type TenantDocumentType = "debt-register-documents" | "id-documents" | "salary-statements";
 
-export async function uploadRenterDocument(
+export async function uploadTenantDocument(
   uid: string,
-  type: RenterDocumentType,
+  type: TenantDocumentType,
   file: File
 ): Promise<void> {
   const documentRef = ref(storage, `${type}/${uid}`);
   await uploadBytes(documentRef, file, { contentType: file.type });
 }
 
-export async function deleteRenterDocument(uid: string, type: RenterDocumentType): Promise<void> {
+export async function deleteTenantDocument(uid: string, type: TenantDocumentType): Promise<void> {
   await deleteObject(ref(storage, `${type}/${uid}`));
 }

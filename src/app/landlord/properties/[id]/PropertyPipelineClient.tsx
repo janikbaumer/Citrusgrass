@@ -85,7 +85,7 @@ export default function PropertyPipelineClient() {
     setDeleting(true);
     try {
       await deleteProperty(propertyId);
-      router.push("/homeowner/properties");
+      router.push("/landlord/properties");
     } catch (err) {
       setError(err instanceof Error ? err.message : t("common.somethingWrong"));
       setDeleting(false);
@@ -136,20 +136,20 @@ export default function PropertyPipelineClient() {
               onClick={copyApplyLink}
               className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:bg-bg"
             >
-              {copied ? t("homeownerPropertyDetail.linkCopied") : t("homeownerPropertyDetail.copyApplyLink")}
+              {copied ? t("landlordPropertyDetail.linkCopied") : t("landlordPropertyDetail.copyApplyLink")}
             </button>
             <Link
-              href={`/homeowner/properties/${propertyId}/edit`}
+              href={`/landlord/properties/${propertyId}/edit`}
               className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:bg-bg"
             >
-              {t("homeownerPropertyDetail.edit")}
+              {t("landlordPropertyDetail.edit")}
             </Link>
             <button
               onClick={() => setConfirmingDelete(true)}
               disabled={deleting}
               className="rounded-full border border-danger/40 bg-danger-bg px-4 py-2 text-sm font-medium text-danger transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {deleting ? t("homeownerPropertyDetail.deleting") : t("homeownerPropertyDetail.delete")}
+              {deleting ? t("landlordPropertyDetail.deleting") : t("landlordPropertyDetail.delete")}
             </button>
           </div>
           {error && <p className="text-sm text-danger">{error}</p>}
@@ -162,15 +162,15 @@ export default function PropertyPipelineClient() {
 
       <ConfirmDialog
         open={pendingAccept !== null}
-        message={t("homeownerPropertyDetail.confirmAccept")}
-        confirmLabel={t("homeownerPropertyDetail.confirmAcceptButton")}
+        message={t("landlordPropertyDetail.confirmAccept")}
+        confirmLabel={t("landlordPropertyDetail.confirmAcceptButton")}
         onConfirm={confirmAccept}
         onCancel={() => setPendingAccept(null)}
       />
       <ConfirmDialog
         open={confirmingDelete}
-        message={t("homeownerPropertyDetail.confirmDelete")}
-        confirmLabel={t("homeownerPropertyDetail.delete")}
+        message={t("landlordPropertyDetail.confirmDelete")}
+        confirmLabel={t("landlordPropertyDetail.delete")}
         onConfirm={confirmDelete}
         onCancel={() => setConfirmingDelete(false)}
         danger

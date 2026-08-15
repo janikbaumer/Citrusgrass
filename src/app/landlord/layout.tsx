@@ -5,8 +5,8 @@ import { useRequireRole } from "@/hooks/useRequireRole";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { RoleNav } from "@/components/RoleNav";
 
-export default function HomeownerLayout({ children }: { children: ReactNode }) {
-  const { ready } = useRequireRole("homeowner");
+export default function LandlordLayout({ children }: { children: ReactNode }) {
+  const { ready } = useRequireRole("landlord");
   const { t } = useLanguage();
 
   if (!ready) {
@@ -15,7 +15,7 @@ export default function HomeownerLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <RoleNav role="homeowner" />
+      <RoleNav role="landlord" />
       <div className="flex flex-1 flex-col">{children}</div>
     </div>
   );

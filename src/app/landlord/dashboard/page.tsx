@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { displayName } from "@/lib/types";
 
-export default function HomeownerDashboardPage() {
+export default function LandlordDashboardPage() {
   const { profile } = useAuth();
   const { t } = useLanguage();
 
@@ -13,8 +13,8 @@ export default function HomeownerDashboardPage() {
       <h1 className="text-2xl font-semibold">
         {t("common.welcome")} {profile && displayName(profile)}
       </h1>
-      <p className="text-muted">{t("homeownerDashboard.subtitle")}</p>
-      <p className="text-sm text-muted">{t("homeownerDashboard.moreComing")}</p>
+      <p className="text-muted">{t("landlordDashboard.subtitle")}</p>
+      <p className="text-sm text-muted">{t("landlordDashboard.moreComing")}</p>
     </main>
   );
 }

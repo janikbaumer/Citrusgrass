@@ -4,14 +4,14 @@ import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { updateUserProfile } from "@/lib/user";
-import { buildRenterSnapshot, resyncRenterSnapshot } from "@/lib/application";
+import { buildTenantSnapshot, resyncTenantSnapshot } from "@/lib/application";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import { DocumentUploadField } from "@/components/DocumentUploadField";
 import type { TranslationKey } from "@/lib/i18n/en";
 import type { UserProfile } from "@/lib/types";
 
 // The Firestore-stored `value` stays the original English string for
-// backwards compatibility with existing renter profiles - only the
+// backwards compatibility with existing tenant profiles - only the
 // displayed label (`labelKey`) is translated.
 const SALARY_RANGES: { value: string; labelKey: TranslationKey }[] = [
   { value: "Under $30,000", labelKey: "salaryRange.under30k" },
@@ -25,11 +25,11 @@ const SALARY_RANGES: { value: string; labelKey: TranslationKey }[] = [
 
 type DocumentFlag = "hasDebtRegisterDocument" | "hasIdDocument" | "hasSalaryStatement";
 
-export default function RenterProfilePage() {
+export default function TenantProfilePage() {
   const { user, profile } = useAuth();
   const { t } = useLanguage();
 
-  // The renter layout only renders this page once `profile` is loaded, so
+  // The tenant layout only renders this page once `profile` is loaded, so
   // these initial values are always accurate on first render.
   const [firstName, setFirstName] = useState(profile?.firstName || "");
   const [lastName, setLastName] = useState(profile?.lastName || "");
@@ -50,7 +50,7 @@ export default function RenterProfilePage() {
   // overrides let a document handler reflect its own just-changed flag
   // immediately, without waiting for React to commit the setState call.
   function currentSnapshot(overrides?: Partial<Pick<UserProfile, DocumentFlag>>) {
-    return buildRenterSnapshot({
+    return buildTenantSnapshot({
       firstName,
       lastName,
       email: profile!.email,
@@ -72,7 +72,7 @@ export default function RenterProfilePage() {
     setError(null);
     try {
       await updateUserProfile(user.uid, { firstName, lastName, phone, salaryRange, about, jobTitle });
-      await resyncRenterSnapshot(user.uid, currentSnapshot());
+      await resyncTenantSnapshot(user.uid, currentSnapshot());
       setSaved(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("common.somethingWrong"));
@@ -85,18 +85,18 @@ export default function RenterProfilePage() {
     return async (hasDocument: boolean) => {
       if (!user) return;
       await updateUserProfile(user.uid, { [flag]: hasDocument });
-      await resyncRenterSnapshot(user.uid, currentSnapshot({ [flag]: hasDocument }));
+      await resyncTenantSnapshot(user.uid, currentSnapshot({ [flag]: hasDocument }));
       setFlag(hasDocument);
     };
   }
 
   return (
     <main className="mx-auto w-full max-w-lg px-6 py-10 sm:py-16">
-      <ProfileHeader role="renter" />
+      <ProfileHeader role="tenant" />
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <section className="space-y-4 rounded-2xl bg-surface p-6 shadow-warm-sm">
-          <h2 className="text-lg font-semibold text-ink">{t("renterProfile.personalInfoTitle")}</h2>
+          <h2 className="text-lg font-semibold text-ink">{t("tenantProfile.personalInfoTitle")}</h2>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -129,7 +129,7 @@ export default function RenterProfilePage() {
 
           <div>
             <label htmlFor="jobTitle" className="mb-1 block text-sm font-medium text-ink">
-              {t("renterProfile.jobTitle")}
+              {t("tenantProfile.jobTitle")}
             </label>
             <input
               id="jobTitle"
@@ -168,7 +168,7 @@ export default function RenterProfilePage() {
 
           <div>
             <label htmlFor="salaryRange" className="mb-1 block text-sm font-medium text-ink">
-              {t("renterProfile.salaryRange")}
+              {t("tenantProfile.salaryRange")}
             </label>
             <select
               id="salaryRange"
@@ -176,7 +176,7 @@ export default function RenterProfilePage() {
               onChange={(e) => setSalaryRange(e.target.value)}
               className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
             >
-              <option value="">{t("renterProfile.selectRange")}</option>
+              <option value="">{t("tenantProfile.selectRange")}</option>
               {SALARY_RANGES.map((range) => (
                 <option key={range.value} value={range.value}>
                   {t(range.labelKey)}
@@ -187,11 +187,11 @@ export default function RenterProfilePage() {
         </section>
 
         <section className="space-y-4 rounded-2xl bg-surface p-6 shadow-warm-sm">
-          <h2 className="text-lg font-semibold text-ink">{t("renterProfile.aboutMeTitle")}</h2>
+          <h2 className="text-lg font-semibold text-ink">{t("tenantProfile.aboutMeTitle")}</h2>
 
           <div>
             <label htmlFor="about" className="mb-1 block text-sm font-medium text-ink">
-              {t("renterProfile.about")}
+              {t("tenantProfile.about")}
             </label>
             <textarea
               id="about"
@@ -205,12 +205,12 @@ export default function RenterProfilePage() {
 
         {user && (
           <section className="space-y-4 rounded-2xl bg-surface p-6 shadow-warm-sm">
-            <h2 className="text-lg font-semibold text-ink">{t("renterProfile.documentsTitle")}</h2>
+            <h2 className="text-lg font-semibold text-ink">{t("tenantProfile.documentsTitle")}</h2>
 
             <DocumentUploadField
               uid={user.uid}
               type="debt-register-documents"
-              label={t("renterProfile.debtRegisterLabel")}
+              label={t("tenantProfile.debtRegisterLabel")}
               availableLabel={t("pipelineBoard.debtRegisterAvailable")}
               hasDocument={hasDebtRegisterDocument}
               onChange={handleDocumentChange("hasDebtRegisterDocument", setHasDebtRegisterDocument)}
@@ -219,7 +219,7 @@ export default function RenterProfilePage() {
             <DocumentUploadField
               uid={user.uid}
               type="id-documents"
-              label={t("renterProfile.idDocumentLabel")}
+              label={t("tenantProfile.idDocumentLabel")}
               availableLabel={t("pipelineBoard.idDocumentAvailable")}
               hasDocument={hasIdDocument}
               onChange={handleDocumentChange("hasIdDocument", setHasIdDocument)}
@@ -228,7 +228,7 @@ export default function RenterProfilePage() {
             <DocumentUploadField
               uid={user.uid}
               type="salary-statements"
-              label={t("renterProfile.salaryStatementLabel")}
+              label={t("tenantProfile.salaryStatementLabel")}
               availableLabel={t("pipelineBoard.salaryStatementAvailable")}
               hasDocument={hasSalaryStatement}
               onChange={handleDocumentChange("hasSalaryStatement", setHasSalaryStatement)}

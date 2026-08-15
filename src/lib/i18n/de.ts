@@ -40,8 +40,8 @@ const de: Record<TranslationKey, string> = {
   "property.statusActive": "Aktiv",
   "property.statusRented": "Vermietet",
 
-  "roles.homeowner": "Vermieter",
-  "roles.renter": "Mieter",
+  "roles.landlord": "Vermieter",
+  "roles.tenant": "Mieter",
 
   "profile.changePhoto": "Foto ändern",
   "profile.removePhoto": "Foto entfernen",
@@ -72,10 +72,10 @@ const de: Record<TranslationKey, string> = {
   "home.valueProp":
     "Der vollständig automatisierte Weg, Mietbewerbungen zu verwalten - für Vermieter und Mieter.",
   "home.subtitle": "Um loszulegen, sag uns, wer du bist.",
-  "home.homeownerCardTitle": "Ich bin Vermieter",
-  "home.homeownerCardSubtitle": "Verwalte und inseriere deine Immobilie",
-  "home.renterCardTitle": "Ich bin Mieter",
-  "home.renterCardSubtitle": "Finde ein Zuhause",
+  "home.landlordCardTitle": "Ich bin Vermieter",
+  "home.landlordCardSubtitle": "Verwalte und inseriere deine Immobilie",
+  "home.tenantCardTitle": "Ich bin Mieter",
+  "home.tenantCardSubtitle": "Finde ein Zuhause",
   "home.haveAccount": "Schon ein Konto?",
 
   "landing.benefitsTitle": "Warum Citrusgrass",
@@ -89,14 +89,14 @@ const de: Record<TranslationKey, string> = {
   "landing.benefit3Description":
     "Beide Seiten verfolgen denselben Status - von eingegangen bis angenommen.",
   "landing.howItWorksTitle": "So funktioniert's",
-  "landing.homeownerStepsTitle": "Für Vermieter",
-  "landing.homeownerStep1": "Füge deine Immobilie hinzu und liste sie öffentlich - oder halte sie nur per privatem Bewerbungslink zugänglich.",
-  "landing.homeownerStep2": "Veröffentliche optional Besichtigungstermine, die Mieter direkt über das Inserat buchen können.",
-  "landing.homeownerStep3": "Prüfe Bewerber und verfolge sie auf deiner Pipeline.",
-  "landing.renterStepsTitle": "Für Mieter",
-  "landing.renterStep1": "Durchsuche öffentliche Inserate auf Citrusgrass oder öffne einen privaten Bewerbungslink von einem Vermieter.",
-  "landing.renterStep2": "Bewirb dich mit deinem gespeicherten Profil und buche einen Besichtigungstermin, falls angeboten - ohne erneutes Ausfüllen.",
-  "landing.renterStep3": "Verfolge genau, wo deine Bewerbung steht.",
+  "landing.landlordStepsTitle": "Für Vermieter",
+  "landing.landlordStep1": "Füge deine Immobilie hinzu und liste sie öffentlich - oder halte sie nur per privatem Bewerbungslink zugänglich.",
+  "landing.landlordStep2": "Veröffentliche optional Besichtigungstermine, die Mieter direkt über das Inserat buchen können.",
+  "landing.landlordStep3": "Prüfe Bewerber und verfolge sie auf deiner Pipeline.",
+  "landing.tenantStepsTitle": "Für Mieter",
+  "landing.tenantStep1": "Durchsuche öffentliche Inserate auf Citrusgrass oder öffne einen privaten Bewerbungslink von einem Vermieter.",
+  "landing.tenantStep2": "Bewirb dich mit deinem gespeicherten Profil und buche einen Besichtigungstermin, falls angeboten - ohne erneutes Ausfüllen.",
+  "landing.tenantStep3": "Verfolge genau, wo deine Bewerbung steht.",
   "landing.getInTouch": "Kontakt aufnehmen",
   "landing.partnersTitle": "Vermieter auf Citrusgrass",
   "landing.partnersSubtitle":
@@ -125,58 +125,58 @@ const de: Record<TranslationKey, string> = {
 
   "onboarding.title": "Noch ein Schritt",
   "onboarding.subtitle": "Bist du hier als Vermieter oder als Mieter?",
-  "onboarding.homeowner": "Ich bin Vermieter",
-  "onboarding.renter": "Ich bin Mieter",
+  "onboarding.landlord": "Ich bin Vermieter",
+  "onboarding.tenant": "Ich bin Mieter",
 
-  "homeownerDashboard.subtitle": "Deine Vermieter-Übersicht.",
-  "homeownerDashboard.moreComing": "Mehr folgt in Kürze.",
+  "landlordDashboard.subtitle": "Deine Vermieter-Übersicht.",
+  "landlordDashboard.moreComing": "Mehr folgt in Kürze.",
 
-  "homeownerProfile.landlordType": "Vermietertyp",
-  "homeownerProfile.private": "Privat",
-  "homeownerProfile.company": "Firma",
+  "landlordProfile.landlordType": "Vermietertyp",
+  "landlordProfile.private": "Privat",
+  "landlordProfile.company": "Firma",
 
-  "homeownerProperties.title": "Deine Immobilien",
-  "homeownerProperties.addProperty": "Immobilie hinzufügen",
-  "homeownerProperties.empty": "Du hast noch keine Immobilie hinzugefügt.",
-  "homeownerProperties.addFirstOne": "Füge deine erste hinzu",
-  "homeownerProperties.inviteOnly": "Nur auf Einladung",
+  "landlordProperties.title": "Deine Immobilien",
+  "landlordProperties.addProperty": "Immobilie hinzufügen",
+  "landlordProperties.empty": "Du hast noch keine Immobilie hinzugefügt.",
+  "landlordProperties.addFirstOne": "Füge deine erste hinzu",
+  "landlordProperties.inviteOnly": "Nur auf Einladung",
 
-  "homeownerPropertiesNew.title": "Immobilie hinzufügen",
-  "homeownerPropertiesNew.submitting": "Wird hinzugefügt...",
-  "homeownerPropertiesNew.submit": "Immobilie hinzufügen",
+  "landlordPropertiesNew.title": "Immobilie hinzufügen",
+  "landlordPropertiesNew.submitting": "Wird hinzugefügt...",
+  "landlordPropertiesNew.submit": "Immobilie hinzufügen",
 
-  "homeownerPropertyEdit.title": "Immobilie bearbeiten",
-  "homeownerPropertyEdit.submit": "Änderungen speichern",
+  "landlordPropertyEdit.title": "Immobilie bearbeiten",
+  "landlordPropertyEdit.submit": "Änderungen speichern",
 
-  "homeownerPropertyDetail.linkCopied": "Link kopiert!",
-  "homeownerPropertyDetail.copyApplyLink": "Bewerbungslink kopieren",
-  "homeownerPropertyDetail.edit": "Bearbeiten",
-  "homeownerPropertyDetail.deleting": "Wird gelöscht...",
-  "homeownerPropertyDetail.delete": "Löschen",
-  "homeownerPropertyDetail.confirmAccept":
+  "landlordPropertyDetail.linkCopied": "Link kopiert!",
+  "landlordPropertyDetail.copyApplyLink": "Bewerbungslink kopieren",
+  "landlordPropertyDetail.edit": "Bearbeiten",
+  "landlordPropertyDetail.deleting": "Wird gelöscht...",
+  "landlordPropertyDetail.delete": "Löschen",
+  "landlordPropertyDetail.confirmAccept":
     "Wenn du diese Bewerbung annimmst, werden automatisch alle anderen Bewerbungen für diese Immobilie abgelehnt. Fortfahren?",
-  "homeownerPropertyDetail.confirmDelete":
+  "landlordPropertyDetail.confirmDelete":
     "Diese Immobilie löschen? Der Bewerbungslink funktioniert danach nicht mehr. Bestehende Bewerbungen werden nicht gelöscht, zeigen aber kein passendes Inserat mehr an. Dies kann nicht rückgängig gemacht werden.",
-  "homeownerPropertyDetail.confirmAcceptButton": "Bewerber akzeptieren",
+  "landlordPropertyDetail.confirmAcceptButton": "Bewerber akzeptieren",
 
-  "renterDashboard.subtitle": "Hier siehst du den Stand deiner Bewerbungen.",
+  "tenantDashboard.subtitle": "Hier siehst du den Stand deiner Bewerbungen.",
 
   "applications.empty":
     "Du hast dich noch nirgends beworben. Bewerbungen, die du über den Bewerbungslink eines Vermieters einreichst, erscheinen hier.",
 
-  "renterProfile.personalInfoTitle": "Persönliche Angaben",
-  "renterProfile.aboutMeTitle": "Über mich",
-  "renterProfile.documentsTitle": "Relevante Dokumente",
-  "renterProfile.salaryRange": "Gehaltsbereich",
-  "renterProfile.selectRange": "Bereich auswählen",
-  "renterProfile.about": "Über dich",
-  "renterProfile.jobTitle": "Berufsbezeichnung",
-  "renterProfile.debtRegisterLabel": "Betreibungsregisterauszug",
-  "renterProfile.idDocumentLabel": "Kopie von Ausweis oder Aufenthaltsbewilligung",
-  "renterProfile.salaryStatementLabel": "Lohnausweis",
-  "renterProfile.uploadDocument": "Dokument hochladen",
-  "renterProfile.replaceDocument": "Ersetzen",
-  "renterProfile.removeDocument": "Entfernen",
+  "tenantProfile.personalInfoTitle": "Persönliche Angaben",
+  "tenantProfile.aboutMeTitle": "Über mich",
+  "tenantProfile.documentsTitle": "Relevante Dokumente",
+  "tenantProfile.salaryRange": "Gehaltsbereich",
+  "tenantProfile.selectRange": "Bereich auswählen",
+  "tenantProfile.about": "Über dich",
+  "tenantProfile.jobTitle": "Berufsbezeichnung",
+  "tenantProfile.debtRegisterLabel": "Betreibungsregisterauszug",
+  "tenantProfile.idDocumentLabel": "Kopie von Ausweis oder Aufenthaltsbewilligung",
+  "tenantProfile.salaryStatementLabel": "Lohnausweis",
+  "tenantProfile.uploadDocument": "Dokument hochladen",
+  "tenantProfile.replaceDocument": "Ersetzen",
+  "tenantProfile.removeDocument": "Entfernen",
 
   "salaryRange.under30k": "Unter $30'000",
   "salaryRange.30to50k": "$30'000 - $50'000",
@@ -186,12 +186,12 @@ const de: Record<TranslationKey, string> = {
   "salaryRange.over150k": "$150'000+",
   "salaryRange.preferNotToSay": "Keine Angabe",
 
-  "renterListings.title": "Deine Bewerbungen",
-  "renterListings.status": "Status:",
+  "tenantListings.title": "Deine Bewerbungen",
+  "tenantListings.status": "Status:",
 
   "apply.notFound": "Dieses Inserat wurde nicht gefunden.",
   "apply.logInPrompt": "Melde dich an oder erstelle ein Mieterkonto, um dich zu bewerben.",
-  "apply.signUpAsRenter": "Als Mieter registrieren",
+  "apply.signUpAsTenant": "Als Mieter registrieren",
   "apply.finishSetup": "Schliesse die Einrichtung deines Kontos ab, um dich zu bewerben.",
   "apply.continue": "Weiter",
   "apply.wrongRole":
@@ -259,9 +259,9 @@ const de: Record<TranslationKey, string> = {
   "changePassword.submit": "Passwort ändern",
 
   "deleteAccount.title": "Konto löschen",
-  "deleteAccount.warningHomeowner":
+  "deleteAccount.warningLandlord":
     "Dies löscht dein Konto, alle deine inserierten Immobilien und alle dafür eingereichten Bewerbungen dauerhaft.",
-  "deleteAccount.warningRenter": "Dies löscht dein Konto und alle deine eingereichten Bewerbungen dauerhaft.",
+  "deleteAccount.warningTenant": "Dies löscht dein Konto und alle deine eingereichten Bewerbungen dauerhaft.",
   "deleteAccount.cannotBeUndone": "Dies kann nicht rückgängig gemacht werden.",
   "deleteAccount.typeToConfirm": "Gib DELETE ein, um zu bestätigen",
   "deleteAccount.confirmPassword": "Bestätige dein Passwort, um fortzufahren",
@@ -288,7 +288,7 @@ const de: Record<TranslationKey, string> = {
   "browse.noResults": "Keine Inserate entsprechen deiner Suche.",
   "pipelineBoard.noApplicants": "Keine Bewerber.",
 
-  "renterPipelineBoard.nothingHere": "Nichts hier.",
+  "tenantPipelineBoard.nothingHere": "Nichts hier.",
 
   "footer.tagline":
     "Verbindet Vermieter und Mieter durch einen vollständig automatisierten Bewerbungsprozess.",

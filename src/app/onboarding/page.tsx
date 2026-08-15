@@ -59,20 +59,20 @@ function Onboarding() {
       </div>
       <div className="grid w-full max-w-xl gap-4 sm:grid-cols-2">
         <button
-          onClick={() => chooseRole("homeowner")}
+          onClick={() => chooseRole("landlord")}
           disabled={submitting}
           className="flex flex-col items-center gap-2 rounded-2xl bg-surface p-8 shadow-warm-sm transition hover:shadow-warm disabled:cursor-not-allowed disabled:opacity-60"
         >
           <HouseIcon className="h-10 w-10" />
-          <span className="text-lg font-medium">{t("onboarding.homeowner")}</span>
+          <span className="text-lg font-medium">{t("onboarding.landlord")}</span>
         </button>
         <button
-          onClick={() => chooseRole("renter")}
+          onClick={() => chooseRole("tenant")}
           disabled={submitting}
           className="flex flex-col items-center gap-2 rounded-2xl bg-surface p-8 shadow-warm-sm transition hover:shadow-warm disabled:cursor-not-allowed disabled:opacity-60"
         >
           <KeyIcon className="h-10 w-10" />
-          <span className="text-lg font-medium">{t("onboarding.renter")}</span>
+          <span className="text-lg font-medium">{t("onboarding.tenant")}</span>
         </button>
       </div>
       </main>

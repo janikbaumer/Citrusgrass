@@ -8,7 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { getProperty } from "@/lib/property";
 import {
   buildPropertySnapshot,
-  buildRenterSnapshot,
+  buildTenantSnapshot,
   createApplication,
   findExistingApplication,
 } from "@/lib/application";
@@ -17,7 +17,7 @@ import {
   formatPropertyAddress,
   formatPropertySummary,
   formatViewingSlotTime,
-  getRenterStatusLabels,
+  getTenantStatusLabels,
 } from "@/lib/types";
 import type { Application, Property, ViewingSlot } from "@/lib/types";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -27,7 +27,7 @@ export default function ApplyPageClient() {
   const propertyId = params.propertyId;
   const { user, profile, loading, signOut } = useAuth();
   const { t, language } = useLanguage();
-  const renterStatusLabels = getRenterStatusLabels(t);
+  const tenantStatusLabels = getTenantStatusLabels(t);
 
   const [property, setProperty] = useState<Property | null | undefined>(undefined);
   const [existingApplication, setExistingApplication] = useState<Application | null | undefined>(
@@ -52,7 +52,7 @@ export default function ApplyPageClient() {
   }, [propertyId]);
 
   useEffect(() => {
-    if (!user || !profile || profile.role !== "renter") return;
+    if (!user || !profile || profile.role !== "tenant") return;
     findExistingApplication(propertyId, user.uid).then(setExistingApplication);
   }, [propertyId, user, profile]);
 
@@ -61,7 +61,7 @@ export default function ApplyPageClient() {
     setError(null);
     setSubmitting(true);
     try {
-      const snapshot = buildRenterSnapshot(profile!);
+      const snapshot = buildTenantSnapshot(profile!);
       const propertySnapshot = buildPropertySnapshot(property);
       const application = await createApplication(
         propertyId,
@@ -85,7 +85,7 @@ export default function ApplyPageClient() {
     setBookingSlotId(slot.id);
     try {
       await bookViewingSlot(propertyId, slot.id);
-      const snapshot = buildRenterSnapshot(profile!);
+      const snapshot = buildTenantSnapshot(profile!);
       const propertySnapshot = buildPropertySnapshot(property);
       const application = await createApplication(
         propertyId,
@@ -149,10 +149,10 @@ export default function ApplyPageClient() {
                 {t("common.logIn")}
               </Link>
               <Link
-                href={`/register?role=renter&next=${encodeURIComponent(next)}`}
+                href={`/register?role=tenant&next=${encodeURIComponent(next)}`}
                 className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink transition hover:bg-accent-hover"
               >
-                {t("apply.signUpAsRenter")}
+                {t("apply.signUpAsTenant")}
               </Link>
             </div>
           </div>
@@ -170,7 +170,7 @@ export default function ApplyPageClient() {
           </div>
         )}
 
-        {user && profile && profile.role !== "renter" && (
+        {user && profile && profile.role !== "tenant" && (
           <div className="space-y-3">
             <p className="text-ink">{t("apply.wrongRole")}</p>
             <button
@@ -182,19 +182,19 @@ export default function ApplyPageClient() {
           </div>
         )}
 
-        {user && profile && profile.role === "renter" && existingApplication === undefined && (
+        {user && profile && profile.role === "tenant" && existingApplication === undefined && (
           <p className="text-muted">{t("apply.checkingStatus")}</p>
         )}
 
         {user &&
           profile &&
-          profile.role === "renter" &&
+          profile.role === "tenant" &&
           existingApplication === null &&
           property.status === "rented" && <p className="text-ink">{t("apply.propertyRented")}</p>}
 
         {user &&
           profile &&
-          profile.role === "renter" &&
+          profile.role === "tenant" &&
           existingApplication === null &&
           property.status !== "rented" && (
               <div className="space-y-4">
@@ -246,12 +246,12 @@ export default function ApplyPageClient() {
               </div>
             )}
 
-        {user && profile && profile.role === "renter" && existingApplication && (
+        {user && profile && profile.role === "tenant" && existingApplication && (
           <div className="space-y-1">
             <p className="text-ink">
               {t("apply.alreadyApplied")}{" "}
               <span className="font-medium">
-                {renterStatusLabels[existingApplication.status]}
+                {tenantStatusLabels[existingApplication.status]}
               </span>
             </p>
             {existingApplication.viewingStartTime && existingApplication.viewingEndTime && (

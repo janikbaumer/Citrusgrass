@@ -10,10 +10,10 @@ service firebase.storage {
     }
 
     // Unlike profile-pictures above, read is owner-only on all three of the
-    // renter-document types below - these are sensitive documents, so unlike
+    // tenant-document types below - these are sensitive documents, so unlike
     // the photo they must never be readable by anyone else, including a
-    // homeowner reviewing an application. Only a boolean "available" flag is
-    // ever shared with them (see RenterSnapshot in src/lib/types.ts).
+    // landlord reviewing an application. Only a boolean "available" flag is
+    // ever shared with them (see TenantSnapshot in src/lib/types.ts).
     match /debt-register-documents/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
       allow write: if request.auth != null && request.auth.uid == userId

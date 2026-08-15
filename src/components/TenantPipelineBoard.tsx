@@ -5,18 +5,18 @@ import {
   formatPropertySummary,
   formatViewingSlotTime,
   getPipelineColumns,
-  getRenterStatusLabels,
+  getTenantStatusLabels,
   type ApplicationWithProperty,
 } from "@/lib/types";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-interface RenterPipelineBoardProps {
+interface TenantPipelineBoardProps {
   applications: ApplicationWithProperty[];
 }
 
-export function RenterPipelineBoard({ applications }: RenterPipelineBoardProps) {
+export function TenantPipelineBoard({ applications }: TenantPipelineBoardProps) {
   const { t, language } = useLanguage();
-  const statusLabels = getRenterStatusLabels(t);
+  const statusLabels = getTenantStatusLabels(t);
   const pipelineColumns = getPipelineColumns(statusLabels);
 
   return (
@@ -76,7 +76,7 @@ export function RenterPipelineBoard({ applications }: RenterPipelineBoardProps) 
                 );
               })}
               {columnApplications.length === 0 && (
-                <p className="text-xs text-muted">{t("renterPipelineBoard.nothingHere")}</p>
+                <p className="text-xs text-muted">{t("tenantPipelineBoard.nothingHere")}</p>
               )}
             </div>
           </div>

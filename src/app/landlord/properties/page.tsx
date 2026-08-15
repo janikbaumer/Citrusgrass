@@ -35,12 +35,12 @@ export default function PropertiesPage() {
   return (
     <main className="mx-auto w-full max-w-2xl px-6 py-10 sm:py-16">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{t("homeownerProperties.title")}</h1>
+        <h1 className="text-2xl font-semibold">{t("landlordProperties.title")}</h1>
         <Link
-          href="/homeowner/properties/new"
+          href="/landlord/properties/new"
           className="rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink transition hover:bg-accent-hover"
         >
-          {t("homeownerProperties.addProperty")}
+          {t("landlordProperties.addProperty")}
         </Link>
       </div>
 
@@ -50,9 +50,9 @@ export default function PropertiesPage() {
         <div className="flex flex-col items-center gap-3 py-6 text-center">
           <EmptyStateIllustration className="h-24 w-auto" />
           <p className="text-muted">
-            {t("homeownerProperties.empty")}{" "}
-            <Link href="/homeowner/properties/new" className="text-accent underline underline-offset-2">
-              {t("homeownerProperties.addFirstOne")}
+            {t("landlordProperties.empty")}{" "}
+            <Link href="/landlord/properties/new" className="text-accent underline underline-offset-2">
+              {t("landlordProperties.addFirstOne")}
             </Link>
             .
           </p>
@@ -63,7 +63,7 @@ export default function PropertiesPage() {
         {properties?.map((property) => (
           <li key={property.id}>
             <Link
-              href={`/homeowner/properties/${property.id}`}
+              href={`/landlord/properties/${property.id}`}
               className="block rounded-2xl bg-surface p-4 shadow-warm-sm transition hover:shadow-warm"
             >
               <p className="font-medium">{formatPropertyAddress(property)}</p>
@@ -78,7 +78,7 @@ export default function PropertiesPage() {
                 >
                   {property.isPubliclyListed === true
                     ? t("property.publiclyListed")
-                    : t("homeownerProperties.inviteOnly")}
+                    : t("landlordProperties.inviteOnly")}
                 </span>
                 {property.status === "rented" && (
                   <span className="rounded-full bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger">

@@ -6,14 +6,14 @@ import { db } from "@/lib/firebase";
 import { getProperty } from "@/lib/property";
 import type { Application, ApplicationWithProperty } from "@/lib/types";
 
-export function useRenterApplications(renterId: string | undefined) {
+export function useTenantApplications(tenantId: string | undefined) {
   const [applications, setApplications] = useState<ApplicationWithProperty[] | null>(null);
 
   useEffect(() => {
-    if (!renterId) return;
+    if (!tenantId) return;
     const q = query(
       collection(db, "applications"),
-      where("renterId", "==", renterId),
+      where("tenantId", "==", tenantId),
       orderBy("createdAt", "desc")
     );
     return onSnapshot(q, async (snapshot) => {
@@ -29,7 +29,7 @@ export function useRenterApplications(renterId: string | undefined) {
       );
       setApplications(withProperties);
     });
-  }, [renterId]);
+  }, [tenantId]);
 
   return applications;
 }

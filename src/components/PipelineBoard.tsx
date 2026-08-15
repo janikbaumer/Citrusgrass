@@ -64,10 +64,10 @@ export function PipelineBoard({ applications, onStatusChange }: PipelineBoardPro
                   }`}
                 >
                   <p className="text-sm font-medium">
-                    {application.renter.firstName} {application.renter.lastName}
+                    {application.tenant.firstName} {application.tenant.lastName}
                   </p>
-                  {application.renter.jobTitle && (
-                    <p className="text-xs text-muted">{application.renter.jobTitle}</p>
+                  {application.tenant.jobTitle && (
+                    <p className="text-xs text-muted">{application.tenant.jobTitle}</p>
                   )}
                   {application.viewingStartTime && application.viewingEndTime && (
                     <p className="mt-1 text-xs font-medium text-accent">
@@ -78,27 +78,27 @@ export function PipelineBoard({ applications, onStatusChange }: PipelineBoardPro
                       )}
                     </p>
                   )}
-                  <p className="text-xs text-muted">{application.renter.email}</p>
-                  {application.renter.phone && (
-                    <p className="text-xs text-muted">{application.renter.phone}</p>
+                  <p className="text-xs text-muted">{application.tenant.email}</p>
+                  {application.tenant.phone && (
+                    <p className="text-xs text-muted">{application.tenant.phone}</p>
                   )}
-                  {application.renter.salaryRange && (
+                  {application.tenant.salaryRange && (
                     <p className="mt-1 text-xs text-muted">
-                      {t("pipelineBoard.salary")} {application.renter.salaryRange}
+                      {t("pipelineBoard.salary")} {application.tenant.salaryRange}
                     </p>
                   )}
-                  {application.renter.hasDebtRegisterDocument && (
+                  {application.tenant.hasDebtRegisterDocument && (
                     <DocumentBadge>{t("pipelineBoard.debtRegisterAvailable")}</DocumentBadge>
                   )}
-                  {application.renter.hasIdDocument && (
+                  {application.tenant.hasIdDocument && (
                     <DocumentBadge>{t("pipelineBoard.idDocumentAvailable")}</DocumentBadge>
                   )}
-                  {application.renter.hasSalaryStatement && (
+                  {application.tenant.hasSalaryStatement && (
                     <DocumentBadge>{t("pipelineBoard.salaryStatementAvailable")}</DocumentBadge>
                   )}
-                  {application.renter.about && (
+                  {application.tenant.about && (
                     <p className="mt-1 line-clamp-3 text-xs text-muted">
-                      {application.renter.about}
+                      {application.tenant.about}
                     </p>
                   )}
 
