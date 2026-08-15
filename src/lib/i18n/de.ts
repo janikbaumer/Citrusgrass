@@ -65,8 +65,8 @@ const de: Record<TranslationKey, string> = {
   "roleNav.signOut": "Abmelden",
   "roleNav.accountMenu": "Kontomenü",
 
-  "languageSwitcher.english": "EN",
-  "languageSwitcher.german": "DE",
+  "languageSwitcher.english": "Auf Englisch wechseln",
+  "languageSwitcher.german": "Auf Deutsch wechseln",
 
   "home.title": "Willkommen bei Citrusgrass",
   "home.valueProp":

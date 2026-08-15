@@ -72,8 +72,8 @@ const en = {
   "roleNav.accountMenu": "Account menu",
 
   // Language switcher (PublicHeader + RoleNav).
-  "languageSwitcher.english": "EN",
-  "languageSwitcher.german": "DE",
+  "languageSwitcher.english": "Switch to English",
+  "languageSwitcher.german": "Switch to German",
 
   // src/app/page.tsx
   "home.title": "Welcome to Citrusgrass",
