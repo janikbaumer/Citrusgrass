@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const LINKS = [
-  { href: "/about", labelKey: "publicHeader.about" },
-  { href: "/faq", labelKey: "publicHeader.faq" },
-  { href: "/contact", labelKey: "publicHeader.contact" },
+  { href: "/terms", labelKey: "footer.terms" },
+  { href: "/privacy", labelKey: "footer.privacy" },
 ] as const;
 
 export function Footer() {
@@ -15,11 +14,10 @@ export function Footer() {
 
   return (
     <footer className="zest-glow-bottom mt-auto border-t border-line px-4 py-8 text-sm text-muted sm:px-6">
-      <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 text-center sm:flex-row sm:items-start sm:justify-between sm:text-left">
-        <div>
-          <p className="font-semibold text-ink">{t("publicHeader.brand")}</p>
-          <p className="mt-1 max-w-xs text-muted">{t("footer.tagline")}</p>
-        </div>
+      <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-6 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
+        <a href="mailto:info@citrusgrass.com" className="hover:text-ink">
+          info@citrusgrass.com
+        </a>
 
         <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:justify-end">
           {LINKS.map((link) => (
@@ -27,9 +25,6 @@ export function Footer() {
               {t(link.labelKey)}
             </Link>
           ))}
-          <a href="mailto:info@citrusgrass.com" className="hover:text-ink">
-            info@citrusgrass.com
-          </a>
         </nav>
       </div>
 

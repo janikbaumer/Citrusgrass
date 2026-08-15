@@ -329,8 +329,76 @@ const en = {
   "tenantPipelineBoard.nothingHere": "Nothing here.",
 
   // src/components/Footer.tsx
-  "footer.tagline": "Connecting landlords and tenants through a fully automated application process.",
-  "footer.copyright": "© {year} Citrusgrass. All rights reserved.",
+  "footer.copyright": "© {year} Citrusgrass - Connecting people to homes.",
+  "footer.terms": "Terms of Use",
+  "footer.privacy": "Privacy Policy",
+
+  // src/app/terms/page.tsx
+  "terms.title": "Terms of Use",
+  "terms.updated": "Last updated: August 2026",
+  "terms.intro":
+    "These Terms of Use govern your access to and use of Citrusgrass (the \"Platform\"), a web application that connects landlords and tenants for residential rental applications in Switzerland. By creating an account or otherwise using the Platform, you agree to these terms.",
+  "terms.s1Title": "1. What Citrusgrass Is",
+  "terms.s1Body":
+    "Citrusgrass lets landlords list rental properties and lets tenants search, apply, and book viewings for those properties directly through the Platform. Citrusgrass is not a party to any tenancy agreement that may result from an application - we provide the tools that connect landlords and tenants, but the resulting lease, its terms, and its performance are exclusively between the landlord and the tenant.",
+  "terms.s2Title": "2. Accounts",
+  "terms.s2Body":
+    "You need an account to use most of the Platform's features. You agree to provide accurate information, keep your login credentials secure, and notify us if you suspect unauthorized access to your account. You're responsible for all activity under your account.",
+  "terms.s3Title": "3. Landlord Responsibilities",
+  "terms.s3Body":
+    "If you list a property, you're responsible for the accuracy of the listing (address, rent, availability, and any other details) and for complying with applicable Swiss tenancy law, including how you screen and select tenants. Citrusgrass does not verify listings on your behalf.",
+  "terms.s4Title": "4. Tenant Responsibilities",
+  "terms.s4Body":
+    "If you apply to a property, you're responsible for the accuracy of the information and documents in your profile and application, including any debt-enforcement register extract, ID/residence permit copy, or salary statement you choose to upload. Only upload documents you're authorized to share.",
+  "terms.s5Title": "5. No Guarantee & Due Diligence",
+  "terms.s5Body":
+    "Citrusgrass does not guarantee that any application will result in a lease, verify the identity, creditworthiness, or trustworthiness of any landlord or tenant beyond what they submit, or mediate disputes between landlords and tenants. You're responsible for your own due diligence before entering into any agreement with another user.",
+  "terms.s6Title": "6. Limitation of Liability",
+  "terms.s6Body":
+    "To the extent permitted by Swiss law, Citrusgrass is provided \"as is,\" and we're not liable for any dispute, loss, or damage arising from interactions or agreements between landlords and tenants, or from reliance on information submitted by other users.",
+  "terms.s7Title": "7. Account Termination",
+  "terms.s7Body":
+    "You can delete your account at any time from your settings, which permanently removes your account and the data described in the deletion warning shown at that time. We may suspend or terminate accounts that misuse the Platform, for example by submitting fraudulent listings or documents.",
+  "terms.s8Title": "8. Changes to These Terms",
+  "terms.s8Body":
+    "We may update these terms from time to time. We'll update the date at the top of this page when we do; continued use of the Platform after a change means you accept the updated terms.",
+  "terms.s9Title": "9. Governing Law & Contact",
+  "terms.s9Body":
+    "These terms are governed by Swiss law. Citrusgrass is currently operated by Janik Baumer as an unincorporated project, not yet a registered company. Questions about these terms can be sent to info@citrusgrass.com.",
+
+  // src/app/privacy/page.tsx
+  "privacy.title": "Privacy Policy",
+  "privacy.updated": "Last updated: August 2026",
+  "privacy.intro":
+    "This Privacy Policy explains what personal data Citrusgrass collects, why, and how it's protected, in accordance with the Swiss Federal Act on Data Protection (FADP).",
+  "privacy.s1Title": "1. Who Is Responsible",
+  "privacy.s1Body":
+    "Citrusgrass is currently operated by Janik Baumer as an unincorporated project - Citrusgrass is not yet a registered company. For any data protection question or request, contact info@citrusgrass.com.",
+  "privacy.s2Title": "2. What Data We Collect",
+  "privacy.s2Body":
+    "Account data: name, email address, and phone number. Profile data: for landlords, whether you're a private landlord or a company; for tenants, job title, salary range, a short \"about\" text, and an optional profile photo. Application data: when you apply to a property, a snapshot of your profile is attached to that application. Documents (tenants only, optional): a debt-enforcement register extract, a copy of your ID or residence permit, and/or a salary statement, if you choose to upload them. Property data: for landlords, the details of any property you list.",
+  "privacy.s3Title": "3. How We Use Your Data",
+  "privacy.s3Body":
+    "We use your data to operate the Platform: to show landlords a tenant's application when they apply, to show tenants a landlord's listing when they browse or receive an apply link, and to run the account and login system. We don't use your data for advertising, and we don't sell it.",
+  "privacy.s4Title": "4. How Sensitive Documents Are Protected",
+  "privacy.s4Body":
+    "The debt-enforcement register extract, ID/residence permit copy, and salary statement are the most sensitive documents you can share on Citrusgrass, so they're deliberately locked down: only you can ever read the files you upload. A landlord reviewing your application only ever sees a yes/no indicator for whether each document was provided - never the file itself. Your profile photo is the one exception, since it's meant to be seen: it's visible to any other signed-in user, the same as on any profile-based platform.",
+  "privacy.s5Title": "5. Hosting & Sub-Processors",
+  "privacy.s5Body":
+    "Citrusgrass is built on Firebase (Google), which provides account login, our database, and file storage. Google acts as our data sub-processor for this infrastructure. We don't use any other third-party service to process your personal data.",
+  "privacy.s6Title": "6. Cookies & Local Storage",
+  "privacy.s6Body":
+    "Citrusgrass doesn't use advertising or tracking cookies. Your browser's local storage is used to remember your language preference (English/German), and Firebase Authentication manages your login session so you stay signed in between visits.",
+  "privacy.s7Title": "7. Data Retention & Deletion",
+  "privacy.s7Body":
+    "We keep your data for as long as your account is active. You can permanently delete your account and its data at any time from your account settings - for landlords, this also removes every property you've listed and every application submitted to them; for tenants, this also removes every application you've submitted.",
+  "privacy.s8Title": "8. Your Rights",
+  "privacy.s8Body":
+    "Under the FADP, you can request access to, correction of, or deletion of your personal data at any time. Most of this you can already do yourself directly in your profile and account settings; for anything else, contact info@citrusgrass.com.",
+  "privacy.s9Title": "9. Changes to This Policy",
+  "privacy.s9Body": "We may update this policy from time to time. We'll update the date at the top of this page when we do.",
+  "privacy.s10Title": "10. Contact",
+  "privacy.s10Body": "Questions about this policy or your data can be sent to info@citrusgrass.com.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

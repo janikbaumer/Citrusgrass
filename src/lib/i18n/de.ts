@@ -290,9 +290,74 @@ const de: Record<TranslationKey, string> = {
 
   "tenantPipelineBoard.nothingHere": "Nichts hier.",
 
-  "footer.tagline":
-    "Verbindet Vermieter und Mieter durch einen vollständig automatisierten Bewerbungsprozess.",
-  "footer.copyright": "© {year} Citrusgrass. Alle Rechte vorbehalten.",
+  "footer.copyright": "© {year} Citrusgrass - Menschen mit einem Zuhause verbinden.",
+  "footer.terms": "Nutzungsbedingungen",
+  "footer.privacy": "Datenschutzerklärung",
+
+  "terms.title": "Nutzungsbedingungen",
+  "terms.updated": "Zuletzt aktualisiert: August 2026",
+  "terms.intro":
+    "Diese Nutzungsbedingungen regeln deinen Zugang zu und die Nutzung von Citrusgrass (die «Plattform»), einer Webanwendung, die Vermieter und Mieter für Mietbewerbungen in der Schweiz miteinander verbindet. Mit der Erstellung eines Kontos oder der sonstigen Nutzung der Plattform stimmst du diesen Bedingungen zu.",
+  "terms.s1Title": "1. Was Citrusgrass ist",
+  "terms.s1Body":
+    "Citrusgrass ermöglicht es Vermietern, Mietobjekte zu inserieren, und Mietern, direkt über die Plattform danach zu suchen, sich zu bewerben und Besichtigungen zu buchen. Citrusgrass ist nicht Partei eines allfälligen Mietvertrags, der aus einer Bewerbung entsteht - wir stellen die Werkzeuge bereit, die Vermieter und Mieter zusammenbringen, aber der daraus entstehende Mietvertrag, seine Bedingungen und seine Erfüllung liegen ausschliesslich zwischen Vermieter und Mieter.",
+  "terms.s2Title": "2. Konten",
+  "terms.s2Body":
+    "Für die meisten Funktionen der Plattform benötigst du ein Konto. Du verpflichtest dich, wahrheitsgetreue Angaben zu machen, deine Zugangsdaten sicher aufzubewahren und uns zu informieren, falls du einen unbefugten Zugriff auf dein Konto vermutest. Du bist für sämtliche Aktivitäten unter deinem Konto verantwortlich.",
+  "terms.s3Title": "3. Verantwortung der Vermieter",
+  "terms.s3Body":
+    "Wenn du eine Immobilie inserierst, bist du für die Richtigkeit des Inserats (Adresse, Miete, Verfügbarkeit und weitere Angaben) sowie für die Einhaltung des anwendbaren schweizerischen Mietrechts verantwortlich, einschliesslich der Art und Weise, wie du Mieter prüfst und auswählst. Citrusgrass prüft Inserate nicht in deinem Auftrag.",
+  "terms.s4Title": "4. Verantwortung der Mieter",
+  "terms.s4Body":
+    "Wenn du dich auf eine Immobilie bewirbst, bist du für die Richtigkeit der Angaben und Dokumente in deinem Profil und deiner Bewerbung verantwortlich, einschliesslich eines allfällig hochgeladenen Betreibungsregisterauszugs, einer Kopie deines Ausweises oder deiner Aufenthaltsbewilligung oder eines Lohnausweises. Lade nur Dokumente hoch, zu deren Weitergabe du berechtigt bist.",
+  "terms.s5Title": "5. Keine Garantie & Sorgfaltspflicht",
+  "terms.s5Body":
+    "Citrusgrass garantiert nicht, dass eine Bewerbung zu einem Mietvertrag führt, prüft die Identität, Bonität oder Vertrauenswürdigkeit von Vermietern oder Mietern nicht über die von ihnen gemachten Angaben hinaus und vermittelt nicht bei Streitigkeiten zwischen Vermietern und Mietern. Du bist für deine eigene Sorgfaltsprüfung verantwortlich, bevor du mit einem anderen Nutzer eine Vereinbarung eingehst.",
+  "terms.s6Title": "6. Haftungsbeschränkung",
+  "terms.s6Body":
+    "Soweit nach schweizerischem Recht zulässig, wird Citrusgrass «wie besehen» bereitgestellt, und wir haften nicht für Streitigkeiten, Verluste oder Schäden, die aus Interaktionen oder Vereinbarungen zwischen Vermietern und Mietern oder aus dem Vertrauen auf von anderen Nutzern gemachte Angaben entstehen.",
+  "terms.s7Title": "7. Kontobeendigung",
+  "terms.s7Body":
+    "Du kannst dein Konto jederzeit in den Einstellungen löschen; dabei werden dein Konto und die zum jeweiligen Zeitpunkt in der Löschwarnung genannten Daten dauerhaft entfernt. Wir können Konten sperren oder löschen, die die Plattform missbräuchlich nutzen, zum Beispiel durch betrügerische Inserate oder Dokumente.",
+  "terms.s8Title": "8. Änderungen dieser Bedingungen",
+  "terms.s8Body":
+    "Wir können diese Bedingungen von Zeit zu Zeit aktualisieren. Bei einer Änderung passen wir das Datum oben auf dieser Seite an; die weitere Nutzung der Plattform nach einer Änderung gilt als Zustimmung zu den aktualisierten Bedingungen.",
+  "terms.s9Title": "9. Anwendbares Recht & Kontakt",
+  "terms.s9Body":
+    "Diese Bedingungen unterstehen schweizerischem Recht. Citrusgrass wird derzeit von Janik Baumer als nicht eingetragenes Projekt betrieben, noch keine registrierte Firma. Fragen zu diesen Bedingungen können an info@citrusgrass.com gerichtet werden.",
+
+  "privacy.title": "Datenschutzerklärung",
+  "privacy.updated": "Zuletzt aktualisiert: August 2026",
+  "privacy.intro":
+    "Diese Datenschutzerklärung erläutert, welche Personendaten Citrusgrass erhebt, wozu und wie sie geschützt werden, im Einklang mit dem schweizerischen Bundesgesetz über den Datenschutz (DSG).",
+  "privacy.s1Title": "1. Verantwortliche Stelle",
+  "privacy.s1Body":
+    "Citrusgrass wird derzeit von Janik Baumer als nicht eingetragenes Projekt betrieben - Citrusgrass ist noch keine registrierte Firma. Für Fragen oder Anliegen zum Datenschutz wende dich an info@citrusgrass.com.",
+  "privacy.s2Title": "2. Welche Daten wir erheben",
+  "privacy.s2Body":
+    "Kontodaten: Name, E-Mail-Adresse und Telefonnummer. Profildaten: bei Vermietern, ob du privater Vermieter oder eine Firma bist; bei Mietern Berufsbezeichnung, Gehaltsbereich, ein kurzer «Über mich»-Text und ein optionales Profilfoto. Bewerbungsdaten: Wenn du dich auf eine Immobilie bewirbst, wird eine Momentaufnahme deines Profils an diese Bewerbung angehängt. Dokumente (nur Mieter, optional): ein Betreibungsregisterauszug, eine Kopie deines Ausweises oder deiner Aufenthaltsbewilligung und/oder ein Lohnausweis, sofern du diese hochlädst. Immobiliendaten: bei Vermietern die Angaben zu jeder von dir inserierten Immobilie.",
+  "privacy.s3Title": "3. Wie wir deine Daten verwenden",
+  "privacy.s3Body":
+    "Wir verwenden deine Daten, um die Plattform zu betreiben: um Vermietern die Bewerbung eines Mieters anzuzeigen, um Mietern das Inserat eines Vermieters anzuzeigen, wenn sie es durchsuchen oder einen Bewerbungslink erhalten, und um das Konto- und Anmeldesystem zu betreiben. Wir verwenden deine Daten nicht für Werbung und verkaufen sie nicht.",
+  "privacy.s4Title": "4. Schutz sensibler Dokumente",
+  "privacy.s4Body":
+    "Der Betreibungsregisterauszug, die Ausweiskopie und der Lohnausweis sind die sensibelsten Dokumente, die du auf Citrusgrass teilen kannst, weshalb sie besonders geschützt sind: Nur du selbst kannst die von dir hochgeladenen Dateien einsehen. Ein Vermieter, der deine Bewerbung prüft, sieht für jedes Dokument lediglich, ob es vorhanden ist - nie die Datei selbst. Dein Profilfoto ist die einzige Ausnahme, da es dazu bestimmt ist, gesehen zu werden: Es ist für jeden anderen angemeldeten Nutzer sichtbar, wie auf jeder profilbasierten Plattform.",
+  "privacy.s5Title": "5. Hosting & Auftragsverarbeiter",
+  "privacy.s5Body":
+    "Citrusgrass basiert auf Firebase (Google), das Kontoanmeldung, unsere Datenbank und Dateispeicherung bereitstellt. Google fungiert für diese Infrastruktur als unser Auftragsverarbeiter. Wir setzen keine weiteren Drittanbieter zur Verarbeitung deiner Personendaten ein.",
+  "privacy.s6Title": "6. Cookies & lokaler Speicher",
+  "privacy.s6Body":
+    "Citrusgrass verwendet keine Werbe- oder Tracking-Cookies. Der lokale Speicher deines Browsers wird verwendet, um deine Sprachpräferenz (Deutsch/Englisch) zu merken, und Firebase Authentication verwaltet deine Anmeldesitzung, damit du zwischen Besuchen angemeldet bleibst.",
+  "privacy.s7Title": "7. Aufbewahrung & Löschung",
+  "privacy.s7Body":
+    "Wir bewahren deine Daten auf, solange dein Konto aktiv ist. Du kannst dein Konto und deine Daten jederzeit in den Kontoeinstellungen dauerhaft löschen - bei Vermietern werden dabei auch alle von dir inserierten Immobilien und alle dafür eingereichten Bewerbungen entfernt; bei Mietern werden dabei auch alle von dir eingereichten Bewerbungen entfernt.",
+  "privacy.s8Title": "8. Deine Rechte",
+  "privacy.s8Body":
+    "Gemäss DSG kannst du jederzeit Auskunft, Berichtigung oder Löschung deiner Personendaten verlangen. Vieles davon kannst du bereits selbst direkt in deinem Profil und deinen Kontoeinstellungen erledigen; für alles Weitere wende dich an info@citrusgrass.com.",
+  "privacy.s9Title": "9. Änderungen dieser Erklärung",
+  "privacy.s9Body": "Wir können diese Erklärung von Zeit zu Zeit aktualisieren. Bei einer Änderung passen wir das Datum oben auf dieser Seite an.",
+  "privacy.s10Title": "10. Kontakt",
+  "privacy.s10Body": "Fragen zu dieser Erklärung oder zu deinen Daten kannst du an info@citrusgrass.com richten.",
 };
 
 export default de;
