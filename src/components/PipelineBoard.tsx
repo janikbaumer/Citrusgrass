@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  formatViewingSlotTime,
   getPipelineColumns,
   getPipelineStatusLabels,
   type Application,
@@ -33,7 +34,7 @@ function DocumentBadge({ children }: { children: React.ReactNode }) {
 }
 
 export function PipelineBoard({ applications, onStatusChange }: PipelineBoardProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const statusLabels = getPipelineStatusLabels(t);
   const pipelineColumns = getPipelineColumns(statusLabels);
   const allStatuses = pipelineColumns.flatMap((column) => column.statuses);
@@ -67,6 +68,15 @@ export function PipelineBoard({ applications, onStatusChange }: PipelineBoardPro
                   </p>
                   {application.renter.jobTitle && (
                     <p className="text-xs text-muted">{application.renter.jobTitle}</p>
+                  )}
+                  {application.viewingStartTime && application.viewingEndTime && (
+                    <p className="mt-1 text-xs font-medium text-accent">
+                      {t("pipelineBoard.viewingTime")}{" "}
+                      {formatViewingSlotTime(
+                        { startTime: application.viewingStartTime, endTime: application.viewingEndTime },
+                        language
+                      )}
+                    </p>
                   )}
                   <p className="text-xs text-muted">{application.renter.email}</p>
                   {application.renter.phone && (

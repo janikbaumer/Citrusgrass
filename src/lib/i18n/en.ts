@@ -227,6 +227,26 @@ const en = {
   "apply.submitting": "Applying...",
   "apply.submit": "Apply now",
   "apply.alreadyApplied": "You already applied. Status:",
+  "apply.chooseViewing": "Choose a viewing time",
+  "apply.bookViewing": "Book this viewing",
+  "apply.booking": "Booking...",
+  "apply.spotsLeft": "{count} spots left",
+  "apply.orApplyDirectly": "Or apply without a viewing",
+
+  // src/app/homeowner/properties/[id]/PropertyPipelineClient.tsx (viewing slots)
+  "viewingSlots.title": "Viewing slots",
+  "viewingSlots.date": "Date",
+  "viewingSlots.startTime": "Start time",
+  "viewingSlots.endTime": "End time",
+  "viewingSlots.capacity": "Capacity (max. visitors)",
+  "viewingSlots.addSlot": "Add slot",
+  "viewingSlots.adding": "Adding...",
+  "viewingSlots.remove": "Remove",
+  "viewingSlots.noSlots": "No viewing slots yet.",
+  "viewingSlots.booked": "{booked}/{capacity} booked",
+
+  // src/components/PipelineBoard.tsx + RenterPipelineBoard.tsx
+  "pipelineBoard.viewingTime": "Viewing:",
 
   // src/app/about/page.tsx
   "about.title": "About us",

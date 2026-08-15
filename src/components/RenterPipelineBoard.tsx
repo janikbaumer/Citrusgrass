@@ -3,6 +3,7 @@
 import {
   formatPropertyAddress,
   formatPropertySummary,
+  formatViewingSlotTime,
   getPipelineColumns,
   getRenterStatusLabels,
   type ApplicationWithProperty,
@@ -14,7 +15,7 @@ interface RenterPipelineBoardProps {
 }
 
 export function RenterPipelineBoard({ applications }: RenterPipelineBoardProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const statusLabels = getRenterStatusLabels(t);
   const pipelineColumns = getPipelineColumns(statusLabels);
 
@@ -58,6 +59,15 @@ export function RenterPipelineBoard({ applications }: RenterPipelineBoardProps) 
                     )}
                     {!application.property && displayProperty && (
                       <p className="mt-1 text-xs text-danger">{t("common.listingUnavailable")}</p>
+                    )}
+                    {application.viewingStartTime && application.viewingEndTime && (
+                      <p className="mt-1 text-xs font-medium text-accent">
+                        {t("pipelineBoard.viewingTime")}{" "}
+                        {formatViewingSlotTime(
+                          { startTime: application.viewingStartTime, endTime: application.viewingEndTime },
+                          language
+                        )}
+                      </p>
                     )}
                     <p className="mt-2 text-xs font-medium text-muted">
                       {statusLabels[application.status]}

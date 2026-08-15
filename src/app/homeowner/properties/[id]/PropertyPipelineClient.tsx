@@ -11,6 +11,7 @@ import { deleteProperty, getProperty } from "@/lib/property";
 import { updateApplicationStatus } from "@/lib/application";
 import { PipelineBoard } from "@/components/PipelineBoard";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { ViewingSlotsManager } from "@/components/ViewingSlotsManager";
 import { formatPropertyAddress, formatPropertySummary } from "@/lib/types";
 import type { Application, PipelineStatus, Property } from "@/lib/types";
 
@@ -154,6 +155,8 @@ export default function PropertyPipelineClient() {
           {error && <p className="text-sm text-danger">{error}</p>}
         </div>
       </div>
+
+      <ViewingSlotsManager propertyId={propertyId} />
 
       <PipelineBoard applications={applications} onStatusChange={handleStatusChange} />
 

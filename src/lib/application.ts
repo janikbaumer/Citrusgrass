@@ -100,20 +100,30 @@ export async function createApplication(
   ownerId: string,
   renterId: string,
   renter: RenterSnapshot,
-  propertySnapshot: PropertySnapshot
-): Promise<string> {
+  propertySnapshot: PropertySnapshot,
+  // Set only when this application starts from booking a viewing slot
+  // (src/lib/viewingSlot.ts) rather than applying directly - status starts
+  // at "viewing_requested" instead of "application_received" in that case.
+  viewing?: { slotId: string; startTime: number; endTime: number }
+): Promise<Application> {
   const now = Date.now();
-  const ref = await addDoc(collection(db, "applications"), {
+  const data: Omit<Application, "id"> = {
     propertyId,
     ownerId,
     renterId,
     renter,
     propertySnapshot,
-    status: "application_received" satisfies PipelineStatus,
+    status: viewing ? "viewing_requested" : "application_received",
     createdAt: now,
     updatedAt: now,
-  });
-  return ref.id;
+    ...(viewing && {
+      viewingSlotId: viewing.slotId,
+      viewingStartTime: viewing.startTime,
+      viewingEndTime: viewing.endTime,
+    }),
+  };
+  const ref = await addDoc(collection(db, "applications"), data);
+  return { id: ref.id, ...data };
 }
 
 export async function updateApplicationStatus(

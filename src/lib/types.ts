@@ -143,6 +143,44 @@ export interface Application {
   status: PipelineStatus;
   createdAt: number;
   updatedAt: number;
+  // Set only when this application was created by booking a viewing slot
+  // (see src/lib/viewingSlot.ts) rather than applying directly. The times
+  // are snapshotted at booking time, same reasoning as propertySnapshot -
+  // a slot's own time shouldn't retroactively change what an
+  // already-booked application shows.
+  viewingSlotId?: string;
+  viewingStartTime?: number;
+  viewingEndTime?: number;
+}
+
+// A homeowner-published viewing time for a property. Modeled as a
+// subcollection (properties/{propertyId}/viewingSlots/{id}), not an array
+// field on Property, so bookedCount can be incremented atomically and
+// safely under concurrent renter bookings (see firestore.rules) without a
+// read-modify-write race on a shared array.
+export interface ViewingSlot {
+  id: string;
+  propertyId: string;
+  startTime: number;
+  endTime: number;
+  capacity: number;
+  bookedCount: number;
+}
+
+export function formatViewingSlotTime(
+  slot: Pick<ViewingSlot, "startTime" | "endTime">,
+  language: Language
+): string {
+  const locale = language === "de" ? "de-CH" : "en-CH";
+  const dateFormatter = new Intl.DateTimeFormat(locale, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+  const timeFormatter = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
+  const start = new Date(slot.startTime);
+  const end = new Date(slot.endTime);
+  return `${dateFormatter.format(start)}, ${timeFormatter.format(start)}–${timeFormatter.format(end)}`;
 }
 
 export interface ApplicationWithProperty extends Application {

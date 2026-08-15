@@ -202,6 +202,24 @@ const de: Record<TranslationKey, string> = {
   "apply.submitting": "Bewerbung wird gesendet...",
   "apply.submit": "Jetzt bewerben",
   "apply.alreadyApplied": "Du hast dich bereits beworben. Status:",
+  "apply.chooseViewing": "Wähle einen Besichtigungstermin",
+  "apply.bookViewing": "Diesen Termin buchen",
+  "apply.booking": "Wird gebucht...",
+  "apply.spotsLeft": "{count} Plätze frei",
+  "apply.orApplyDirectly": "Oder bewirb dich ohne Besichtigung",
+
+  "viewingSlots.title": "Besichtigungstermine",
+  "viewingSlots.date": "Datum",
+  "viewingSlots.startTime": "Startzeit",
+  "viewingSlots.endTime": "Endzeit",
+  "viewingSlots.capacity": "Kapazität (max. Besucher)",
+  "viewingSlots.addSlot": "Termin hinzufügen",
+  "viewingSlots.adding": "Wird hinzugefügt...",
+  "viewingSlots.remove": "Entfernen",
+  "viewingSlots.noSlots": "Noch keine Besichtigungstermine.",
+  "viewingSlots.booked": "{booked}/{capacity} gebucht",
+
+  "pipelineBoard.viewingTime": "Besichtigung:",
 
   "about.title": "Über uns",
   "about.p1":
