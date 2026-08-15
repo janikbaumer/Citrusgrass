@@ -1,14 +1,14 @@
 "use client";
 
 import { useLanguage } from "@/contexts/LanguageContext";
-import { PublicHeader } from "@/components/PublicHeader";
+import { SiteHeader } from "@/components/SiteHeader";
 
 export default function ContactPage() {
   const { t } = useLanguage();
 
   return (
     <>
-      <PublicHeader active="/contact" />
+      <SiteHeader active="/contact" />
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10 sm:py-16">
         <h1 className="mb-6 text-2xl font-semibold">{t("contact.title")}</h1>

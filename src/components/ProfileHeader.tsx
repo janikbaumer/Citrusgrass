@@ -6,6 +6,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { deleteProfilePicture, updateUserProfile, uploadProfilePicture } from "@/lib/user";
 import { displayName, getProfileCompletion } from "@/lib/types";
 import type { UserRole } from "@/lib/types";
+import { Avatar } from "@/components/Avatar";
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
@@ -58,7 +59,6 @@ export function ProfileHeader({ role }: { role: UserRole }) {
     }
   }
 
-  const initials = `${profile.firstName?.[0] || ""}${profile.lastName?.[0] || ""}`.toUpperCase();
   const completion = getProfileCompletion(profile);
 
   return (
@@ -68,18 +68,7 @@ export function ProfileHeader({ role }: { role: UserRole }) {
       <div className="px-6 pb-6">
         <div className="-mt-10 sm:-mt-12">
           <div className="relative inline-block h-20 w-20 shrink-0 rounded-full border-4 border-surface sm:h-24 sm:w-24">
-            {profile.photoURL ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={profile.photoURL}
-                alt=""
-                className="h-full w-full rounded-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-accent text-xl font-semibold text-accent-ink sm:text-2xl">
-                {initials}
-              </div>
-            )}
+            <Avatar profile={profile} className="h-full w-full text-xl sm:text-2xl" />
 
             <button
               type="button"

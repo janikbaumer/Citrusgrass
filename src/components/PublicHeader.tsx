@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { BrandLink } from "@/components/BrandLink";
 
 const LINKS = [
   { href: "/browse", labelKey: "publicHeader.browse" },
@@ -19,9 +20,7 @@ export function PublicHeader({ active }: { active?: (typeof LINKS)[number]["href
   return (
     <header className="zest-glow-top px-4 py-5 sm:px-6">
       <div className="flex items-center justify-between">
-        <Link href="/" className="text-lg font-semibold text-ink">
-          {t("publicHeader.brand")}
-        </Link>
+        <BrandLink className="text-lg font-semibold text-ink" />
 
         <nav className="hidden items-center gap-5 text-sm font-medium text-muted md:flex">
           {LINKS.map((link) => (

@@ -7,7 +7,7 @@ import { db } from "@/lib/firebase";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatPropertyAddress, formatPropertySummary } from "@/lib/types";
 import type { Property } from "@/lib/types";
-import { PublicHeader } from "@/components/PublicHeader";
+import { SiteHeader } from "@/components/SiteHeader";
 import { EmptyStateIllustration } from "@/components/illustrations/EmptyStateIllustration";
 
 export default function BrowsePage() {
@@ -61,7 +61,7 @@ export default function BrowsePage() {
 
   return (
     <>
-      <PublicHeader active="/browse" />
+      <SiteHeader active="/browse" />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10 sm:py-16">
         <h1 className="mb-6 text-2xl font-semibold">{t("browse.title")}</h1>

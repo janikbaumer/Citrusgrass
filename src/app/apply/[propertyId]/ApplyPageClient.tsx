@@ -20,6 +20,7 @@ import {
   getRenterStatusLabels,
 } from "@/lib/types";
 import type { Application, Property, ViewingSlot } from "@/lib/types";
+import { SiteHeader } from "@/components/SiteHeader";
 
 export default function ApplyPageClient() {
   const params = useParams<{ propertyId: string }>();
@@ -106,18 +107,30 @@ export default function ApplyPageClient() {
   }
 
   if (property === undefined || loading) {
-    return <p className="px-6 py-10 sm:py-16 text-center text-muted">{t("common.loading")}</p>;
+    return (
+      <>
+        <SiteHeader />
+        <p className="px-6 py-10 sm:py-16 text-center text-muted">{t("common.loading")}</p>
+      </>
+    );
   }
 
   if (property === null) {
-    return <p className="px-6 py-10 sm:py-16 text-center text-muted">{t("apply.notFound")}</p>;
+    return (
+      <>
+        <SiteHeader />
+        <p className="px-6 py-10 sm:py-16 text-center text-muted">{t("apply.notFound")}</p>
+      </>
+    );
   }
 
   const next = `/apply/${propertyId}`;
   const openSlots = slots.filter((slot) => slot.bookedCount < slot.capacity);
 
   return (
-    <main className="mx-auto w-full max-w-lg px-6 py-10 sm:py-16 text-center">
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-lg px-6 py-10 sm:py-16 text-center">
       <h1 className="text-2xl font-semibold">{formatPropertyAddress(property)}</h1>
       <p className="mt-1 text-muted">{formatPropertySummary(property)}</p>
       {property.description && (
@@ -256,6 +269,7 @@ export default function ApplyPageClient() {
           </div>
         )}
       </div>
-    </main>
+      </main>
+    </>
   );
 }

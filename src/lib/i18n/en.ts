@@ -69,6 +69,7 @@ const en = {
   "roleNav.properties": "Properties",
   "roleNav.settings": "Settings",
   "roleNav.signOut": "Sign out",
+  "roleNav.accountMenu": "Account menu",
 
   // Language switcher (PublicHeader + RoleNav).
   "languageSwitcher.english": "EN",

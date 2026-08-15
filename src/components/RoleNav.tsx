@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { AccountMenu } from "@/components/AccountMenu";
+import { BrandLink } from "@/components/BrandLink";
 import type { UserRole } from "@/lib/types";
 import type { TranslationKey } from "@/lib/i18n/en";
 
@@ -13,15 +15,11 @@ const LINKS: Record<UserRole, { href: string; labelKey: TranslationKey }[]> = {
   renter: [
     { href: "/renter/dashboard", labelKey: "roleNav.dashboard" },
     { href: "/browse", labelKey: "publicHeader.browse" },
-    { href: "/renter/profile", labelKey: "roleNav.profile" },
     { href: "/renter/listings", labelKey: "roleNav.applications" },
-    { href: "/renter/settings", labelKey: "roleNav.settings" },
   ],
   homeowner: [
     { href: "/homeowner/dashboard", labelKey: "roleNav.dashboard" },
     { href: "/homeowner/properties", labelKey: "roleNav.properties" },
-    { href: "/homeowner/profile", labelKey: "roleNav.profile" },
-    { href: "/homeowner/settings", labelKey: "roleNav.settings" },
   ],
 };
 
@@ -50,6 +48,7 @@ export function RoleNav({ role }: { role: UserRole }) {
     <nav className="zest-glow-top border-b border-line bg-surface px-4 py-3 sm:px-6">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+          <BrandLink className="text-lg font-semibold text-ink" />
           {LINKS[role].map((link) => (
             <Link
               key={link.href}
@@ -78,12 +77,7 @@ export function RoleNav({ role }: { role: UserRole }) {
           <span aria-hidden="true" className="h-4 w-px bg-line" />
           <LanguageSwitcher />
           <span aria-hidden="true" className="h-4 w-px bg-line" />
-          <button
-            onClick={() => signOut()}
-            className="text-sm font-medium text-muted hover:text-ink"
-          >
-            {t("roleNav.signOut")}
-          </button>
+          <AccountMenu role={role} />
         </div>
 
         <button
@@ -118,6 +112,13 @@ export function RoleNav({ role }: { role: UserRole }) {
             {t("publicHeader.contact")}
           </Link>
           <LanguageSwitcher />
+          <span aria-hidden="true" className="h-px w-full bg-line" />
+          <Link href={`/${role}/profile`} className="hover:text-ink" onClick={() => setMenuOpen(false)}>
+            {t("roleNav.profile")}
+          </Link>
+          <Link href={`/${role}/settings`} className="hover:text-ink" onClick={() => setMenuOpen(false)}>
+            {t("roleNav.settings")}
+          </Link>
           <button onClick={() => signOut()} className="hover:text-ink">
             {t("roleNav.signOut")}
           </button>

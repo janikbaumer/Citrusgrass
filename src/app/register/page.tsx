@@ -15,6 +15,7 @@ import { isSafeRedirect } from "@/lib/safeRedirect";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { GoogleButton } from "@/components/GoogleButton";
+import { SiteHeader } from "@/components/SiteHeader";
 
 function RegisterForm() {
   const router = useRouter();
@@ -39,21 +40,24 @@ function RegisterForm() {
   }, [authLoading, user, profile, nextParam, router]);
 
   if (authLoading || user) {
-    return null;
+    return <SiteHeader />;
   }
 
   if (!role) {
     return (
-      <div className="mx-auto max-w-md space-y-4 px-6 py-10 sm:py-16 text-center">
-        <h1 className="text-2xl font-semibold">{t("register.whichAreYou")}</h1>
-        <p className="text-muted">{t("register.pickRoleFirst")}</p>
-        <Link
-          href="/"
-          className="inline-block rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover"
-        >
-          {t("register.chooseRole")}
-        </Link>
-      </div>
+      <>
+        <SiteHeader />
+        <div className="mx-auto max-w-md space-y-4 px-6 py-10 sm:py-16 text-center">
+          <h1 className="text-2xl font-semibold">{t("register.whichAreYou")}</h1>
+          <p className="text-muted">{t("register.pickRoleFirst")}</p>
+          <Link
+            href="/"
+            className="inline-block rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent-hover"
+          >
+            {t("register.chooseRole")}
+          </Link>
+        </div>
+      </>
     );
   }
 
@@ -92,7 +96,9 @@ function RegisterForm() {
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-6 px-6 py-10 sm:py-16">
+    <>
+      <SiteHeader />
+      <div className="mx-auto max-w-md space-y-6 px-6 py-10 sm:py-16">
       <div className="space-y-1 text-center">
         <h1 className="text-2xl font-semibold">
           {t("register.title", { role: t(`roles.${role}`) })}
@@ -197,7 +203,8 @@ function RegisterForm() {
           {t("common.logIn")}
         </Link>
       </p>
-    </div>
+      </div>
+    </>
   );
 }
 

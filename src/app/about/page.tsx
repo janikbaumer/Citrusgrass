@@ -1,14 +1,14 @@
 "use client";
 
 import { useLanguage } from "@/contexts/LanguageContext";
-import { PublicHeader } from "@/components/PublicHeader";
+import { SiteHeader } from "@/components/SiteHeader";
 
 export default function AboutPage() {
   const { t } = useLanguage();
 
   return (
     <>
-      <PublicHeader active="/about" />
+      <SiteHeader active="/about" />
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10 sm:py-16">
         <h1 className="mb-6 text-2xl font-semibold">{t("about.title")}</h1>

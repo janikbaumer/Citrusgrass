@@ -9,22 +9,37 @@ import { isSafeRedirect } from "@/lib/safeRedirect";
 import type { UserRole } from "@/lib/types";
 import { HouseIcon } from "@/components/illustrations/HouseIcon";
 import { KeyIcon } from "@/components/illustrations/KeyIcon";
+import { SiteHeader } from "@/components/SiteHeader";
 
 function Onboarding() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get("next");
-  const { user, loading } = useAuth();
+  const { user, profile, loading } = useAuth();
   const { t } = useLanguage();
   const [submitting, setSubmitting] = useState(false);
 
   if (loading) {
-    return <p className="px-6 py-10 sm:py-16 text-center text-muted">{t("common.loading")}</p>;
+    return (
+      <>
+        <SiteHeader />
+        <p className="px-6 py-10 sm:py-16 text-center text-muted">{t("common.loading")}</p>
+      </>
+    );
   }
 
   if (!user) {
     router.replace("/login");
-    return null;
+    return <SiteHeader />;
+  }
+
+  // A user who already has a profile must never be able to re-submit a role
+  // here - createUserProfile() below does a full setDoc, so re-running it
+  // for an already-onboarded user silently wipes their entire profile
+  // (photo, phone, about, documents, etc.) back to a blank slate.
+  if (profile) {
+    router.replace(isSafeRedirect(next) ? next : `/${profile.role}/dashboard`);
+    return <SiteHeader />;
   }
 
   async function chooseRole(role: UserRole) {
@@ -35,7 +50,9 @@ function Onboarding() {
   }
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-10 sm:py-16 text-center">
+    <>
+      <SiteHeader />
+      <main className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-10 sm:py-16 text-center">
       <div className="max-w-xl space-y-2">
         <h1 className="text-2xl font-semibold">{t("onboarding.title")}</h1>
         <p className="text-muted">{t("onboarding.subtitle")}</p>
@@ -58,7 +75,8 @@ function Onboarding() {
           <span className="text-lg font-medium">{t("onboarding.renter")}</span>
         </button>
       </div>
-    </main>
+      </main>
+    </>
   );
 }
 

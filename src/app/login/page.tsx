@@ -15,7 +15,7 @@ import { isSafeRedirect } from "@/lib/safeRedirect";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { GoogleButton } from "@/components/GoogleButton";
-import { PublicHeader } from "@/components/PublicHeader";
+import { SiteHeader } from "@/components/SiteHeader";
 
 function LoginForm() {
   const router = useRouter();
@@ -37,10 +37,6 @@ function LoginForm() {
     if (authLoading || !user) return;
     router.replace(profile ? (nextParam ?? `/${profile.role}/dashboard`) : "/onboarding");
   }, [authLoading, user, profile, nextParam, router]);
-
-  if (authLoading || user) {
-    return null;
-  }
 
   async function routeAfterSignIn(uid: string) {
     const exists = await userProfileExists(uid);
@@ -98,8 +94,9 @@ function LoginForm() {
 
   return (
     <>
-      <PublicHeader />
+      <SiteHeader />
 
+      {!authLoading && !user && (
       <div className="mx-auto max-w-md space-y-6 px-6 py-10 sm:py-16">
         <h1 className="text-center text-2xl font-semibold">{t("login.title")}</h1>
 
@@ -175,6 +172,7 @@ function LoginForm() {
           </Link>
         </p>
       </div>
+      )}
     </>
   );
 }

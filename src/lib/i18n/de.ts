@@ -63,6 +63,7 @@ const de: Record<TranslationKey, string> = {
   "roleNav.properties": "Immobilien",
   "roleNav.settings": "Einstellungen",
   "roleNav.signOut": "Abmelden",
+  "roleNav.accountMenu": "Kontomenü",
 
   "languageSwitcher.english": "EN",
   "languageSwitcher.german": "DE",

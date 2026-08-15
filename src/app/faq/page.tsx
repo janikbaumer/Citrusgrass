@@ -1,7 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/contexts/LanguageContext";
-import { PublicHeader } from "@/components/PublicHeader";
+import { SiteHeader } from "@/components/SiteHeader";
 import type { TranslationKey } from "@/lib/i18n/en";
 
 const FAQS: { questionKey: TranslationKey; answerKey: TranslationKey }[] = [
@@ -16,7 +16,7 @@ export default function FaqPage() {
 
   return (
     <>
-      <PublicHeader active="/faq" />
+      <SiteHeader active="/faq" />
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10 sm:py-16">
         <h1 className="mb-6 text-2xl font-semibold">{t("faq.title")}</h1>

@@ -1,8 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { PublicHeader } from "@/components/PublicHeader";
+import { SiteHeader } from "@/components/SiteHeader";
 import { HandoffIllustration } from "@/components/illustrations/HandoffIllustration";
 import { HouseIcon } from "@/components/illustrations/HouseIcon";
 import { KeyIcon } from "@/components/illustrations/KeyIcon";
@@ -40,12 +43,20 @@ function BenefitIcon({ icon }: { icon: "search" | "bolt" | "board" }) {
 }
 
 export default function Home() {
+  const router = useRouter();
+  const { user, profile, loading } = useAuth();
   const { t } = useLanguage();
+
+  useEffect(() => {
+    if (loading || !user) return;
+    router.replace(profile ? `/${profile.role}/dashboard` : "/onboarding");
+  }, [loading, user, profile, router]);
 
   return (
     <>
-      <PublicHeader />
+      <SiteHeader />
 
+      {!loading && !user && (
       <main className="flex flex-1 flex-col">
         <section className="flex flex-col items-center gap-10 px-6 py-10 text-center sm:py-16">
           <HandoffIllustration className="h-auto w-full max-w-md" />
@@ -175,6 +186,7 @@ export default function Home() {
           </div>
         </section>
       </main>
+      )}
     </>
   );
 }
