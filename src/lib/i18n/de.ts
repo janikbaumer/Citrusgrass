@@ -150,6 +150,7 @@ const de: Record<TranslationKey, string> = {
 
   "landlordPropertyDetail.linkCopied": "Link kopiert!",
   "landlordPropertyDetail.copyApplyLink": "Bewerbungslink kopieren",
+  "landlordPropertyDetail.copyRequestDateLink": "Termin-Link kopieren",
   "landlordPropertyDetail.edit": "Bearbeiten",
   "landlordPropertyDetail.deleting": "Wird gelöscht...",
   "landlordPropertyDetail.delete": "Löschen",
@@ -207,7 +208,17 @@ const de: Record<TranslationKey, string> = {
   "apply.bookViewing": "Diesen Termin buchen",
   "apply.booking": "Wird gebucht...",
   "apply.spotsLeft": "{count} Plätze frei",
-  "apply.orApplyDirectly": "Oder bewirb dich ohne Besichtigung",
+  "apply.noOpenSlots": "Aktuell sind keine Besichtigungstermine verfügbar. Schau später wieder vorbei.",
+  "apply.needsViewingFirst": "Buche zuerst eine Besichtigung, bevor du dich bewirbst.",
+  "apply.goToBooking": "Besichtigungstermin finden",
+  "apply.missingRequirements": "Vervollständige dein Profil, bevor du dich bewirbst:",
+  "apply.completeProfile": "Profil vervollständigen",
+
+  // src/app/requestdate/[propertyId]/RequestDatePageClient.tsx
+  "requestDate.viewingBooked": "Du hast eine Besichtigung gebucht. Status:",
+
+  // src/lib/applicationRequirements.ts
+  "applyGate.photo": "Profilfoto",
 
   "viewingSlots.title": "Besichtigungstermine",
   "viewingSlots.date": "Datum",

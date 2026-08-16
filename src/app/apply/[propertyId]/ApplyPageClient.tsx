@@ -6,20 +6,18 @@ import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getProperty } from "@/lib/property";
+import { buildTenantSnapshot, findExistingApplication, submitApplication } from "@/lib/application";
 import {
-  buildPropertySnapshot,
-  buildTenantSnapshot,
-  createApplication,
-  findExistingApplication,
-} from "@/lib/application";
-import { bookViewingSlot, getUpcomingViewingSlots } from "@/lib/viewingSlot";
+  getMissingApplicationRequirements,
+  getMissingRequirementLabelKeys,
+} from "@/lib/applicationRequirements";
 import {
   formatPropertyAddress,
   formatPropertySummary,
   formatViewingSlotTime,
   getTenantStatusLabels,
 } from "@/lib/types";
-import type { Application, Property, ViewingSlot } from "@/lib/types";
+import type { Application, Property } from "@/lib/types";
 import { SiteHeader } from "@/components/SiteHeader";
 
 export default function ApplyPageClient() {
@@ -33,9 +31,7 @@ export default function ApplyPageClient() {
   const [existingApplication, setExistingApplication] = useState<Application | null | undefined>(
     undefined
   );
-  const [slots, setSlots] = useState<ViewingSlot[]>([]);
   const [submitting, setSubmitting] = useState(false);
-  const [bookingSlotId, setBookingSlotId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -43,66 +39,26 @@ export default function ApplyPageClient() {
   }, [propertyId]);
 
   useEffect(() => {
-    // No slots is a normal, silent fallback to the plain apply flow - but a
-    // fetch *failure* (permissions, network, etc.) should never disappear
-    // unnoticed the same way, so it's logged rather than left unhandled.
-    getUpcomingViewingSlots(propertyId)
-      .then(setSlots)
-      .catch((err) => console.error("Failed to load viewing slots:", err));
-  }, [propertyId]);
-
-  useEffect(() => {
     if (!user || !profile || profile.role !== "tenant") return;
     findExistingApplication(propertyId, user.uid).then(setExistingApplication);
   }, [propertyId, user, profile]);
 
-  async function handleApply() {
-    if (!user || !property) return;
+  async function handleSubmit() {
+    if (!user || !profile || !existingApplication) return;
     setError(null);
     setSubmitting(true);
     try {
-      const snapshot = buildTenantSnapshot(profile!);
-      const propertySnapshot = buildPropertySnapshot(property);
-      const application = await createApplication(
-        propertyId,
-        property.ownerId,
-        user.uid,
-        snapshot,
-        propertySnapshot
-      );
-      setExistingApplication(application);
+      const snapshot = buildTenantSnapshot(profile);
+      await submitApplication(existingApplication.id, snapshot);
+      setExistingApplication({
+        ...existingApplication,
+        tenant: snapshot,
+        status: "application_received",
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : t("common.somethingWrong"));
     } finally {
       setSubmitting(false);
-    }
-  }
-
-  async function handleBookSlot(slotId: string) {
-    const slot = slots.find((s) => s.id === slotId);
-    if (!user || !property || !slot) return;
-    setError(null);
-    setBookingSlotId(slot.id);
-    try {
-      await bookViewingSlot(propertyId, slot.id);
-      const snapshot = buildTenantSnapshot(profile!);
-      const propertySnapshot = buildPropertySnapshot(property);
-      const application = await createApplication(
-        propertyId,
-        property.ownerId,
-        user.uid,
-        snapshot,
-        propertySnapshot,
-        { slotId: slot.id, startTime: slot.startTime, endTime: slot.endTime }
-      );
-      setExistingApplication(application);
-      setSlots((prev) =>
-        prev.map((s) => (s.id === slot.id ? { ...s, bookedCount: s.bookedCount + 1 } : s))
-      );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("common.somethingWrong"));
-    } finally {
-      setBookingSlotId(null);
     }
   }
 
@@ -125,7 +81,7 @@ export default function ApplyPageClient() {
   }
 
   const next = `/apply/${propertyId}`;
-  const openSlots = slots.filter((slot) => slot.bookedCount < slot.capacity);
+  const missing = profile ? getMissingApplicationRequirements(profile) : [];
 
   return (
     <>
@@ -197,68 +153,81 @@ export default function ApplyPageClient() {
           profile.role === "tenant" &&
           existingApplication === null &&
           property.status !== "rented" && (
-              <div className="space-y-4">
-                {openSlots.length > 0 && (
-                  <div className="space-y-2 text-left">
-                    <p className="text-center text-ink">{t("apply.chooseViewing")}</p>
-                    <ul className="space-y-2">
-                      {openSlots.map((slot) => (
-                        <li
-                          key={slot.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm"
-                        >
-                          <span className="text-ink">{formatViewingSlotTime(slot, language)}</span>
-                          <span className="flex items-center gap-3">
-                            <span className="text-xs text-muted">
-                              {t("apply.spotsLeft", {
-                                count: String(slot.capacity - slot.bookedCount),
-                              })}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => handleBookSlot(slot.id)}
-                              disabled={bookingSlotId === slot.id}
-                              className="rounded-full bg-accent px-3 py-1.5 text-xs font-medium text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                              {bookingSlotId === slot.id ? t("apply.booking") : t("apply.bookViewing")}
-                            </button>
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+            <div className="space-y-3">
+              <p className="text-ink">{t("apply.needsViewingFirst")}</p>
+              <Link
+                href={`/requestdate/${propertyId}`}
+                className="inline-block rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink transition hover:bg-accent-hover"
+              >
+                {t("apply.goToBooking")}
+              </Link>
+            </div>
+          )}
 
-                {slots.length > 0 && (
-                  <p className="text-sm text-muted">{t("apply.orApplyDirectly")}</p>
-                )}
-                <p className="text-ink">
-                  {t("apply.applyUsingProfile", { name: `${profile.firstName} ${profile.lastName}` })}
-                </p>
-                {error && <p className="text-sm text-danger">{error}</p>}
-                <button
-                  onClick={handleApply}
-                  disabled={submitting}
-                  className="rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {submitting ? t("apply.submitting") : t("apply.submit")}
-                </button>
-              </div>
-            )}
+        {user &&
+          profile &&
+          existingApplication &&
+          existingApplication.status === "viewing_requested" &&
+          (missing.length > 0 ? (
+            <div className="space-y-2">
+              <p className="text-ink">{t("apply.missingRequirements")}</p>
+              <ul className="text-sm text-muted">
+                {getMissingRequirementLabelKeys(missing).map((key) => (
+                  <li key={key}>{t(key)}</li>
+                ))}
+              </ul>
+              <Link
+                href="/tenant/profile"
+                className="inline-block rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-ink transition hover:bg-accent-hover"
+              >
+                {t("apply.completeProfile")}
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <p className="text-ink">
+                {t("apply.applyUsingProfile", { name: `${profile.firstName} ${profile.lastName}` })}
+              </p>
+              {error && <p className="text-sm text-danger">{error}</p>}
+              <button
+                onClick={handleSubmit}
+                disabled={submitting}
+                className="rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submitting ? t("apply.submitting") : t("apply.submit")}
+              </button>
+            </div>
+          ))}
 
-        {user && profile && profile.role === "tenant" && existingApplication && (
-          <div className="space-y-1">
-            <p className="text-ink">
-              {t("apply.alreadyApplied")}{" "}
-              <span className="font-medium">
-                {tenantStatusLabels[existingApplication.status]}
-              </span>
-            </p>
-            {existingApplication.viewingStartTime && existingApplication.viewingEndTime && (
-              <p className={`text-sm ${existingApplication.viewingCancelled ? "text-danger" : "text-muted"}`}>
-                {existingApplication.viewingCancelled ? (
-                  <>
-                    <span className="line-through">
+        {user &&
+          profile &&
+          existingApplication &&
+          existingApplication.status !== "viewing_requested" && (
+            <div className="space-y-1">
+              <p className="text-ink">
+                {t("apply.alreadyApplied")}{" "}
+                <span className="font-medium">
+                  {tenantStatusLabels[existingApplication.status]}
+                </span>
+              </p>
+              {existingApplication.viewingStartTime && existingApplication.viewingEndTime && (
+                <p className={`text-sm ${existingApplication.viewingCancelled ? "text-danger" : "text-muted"}`}>
+                  {existingApplication.viewingCancelled ? (
+                    <>
+                      <span className="line-through">
+                        {t("pipelineBoard.viewingTime")}{" "}
+                        {formatViewingSlotTime(
+                          {
+                            startTime: existingApplication.viewingStartTime,
+                            endTime: existingApplication.viewingEndTime,
+                          },
+                          language
+                        )}
+                      </span>{" "}
+                      ({t("pipelineBoard.viewingCancelled")})
+                    </>
+                  ) : (
+                    <>
                       {t("pipelineBoard.viewingTime")}{" "}
                       {formatViewingSlotTime(
                         {
@@ -267,25 +236,12 @@ export default function ApplyPageClient() {
                         },
                         language
                       )}
-                    </span>{" "}
-                    ({t("pipelineBoard.viewingCancelled")})
-                  </>
-                ) : (
-                  <>
-                    {t("pipelineBoard.viewingTime")}{" "}
-                    {formatViewingSlotTime(
-                      {
-                        startTime: existingApplication.viewingStartTime,
-                        endTime: existingApplication.viewingEndTime,
-                      },
-                      language
-                    )}
-                  </>
-                )}
-              </p>
-            )}
-          </div>
-        )}
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+          )}
       </div>
       </main>
     </>

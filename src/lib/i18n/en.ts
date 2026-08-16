@@ -168,6 +168,7 @@ const en = {
   // src/app/landlord/properties/[id]/PropertyPipelineClient.tsx
   "landlordPropertyDetail.linkCopied": "Link copied!",
   "landlordPropertyDetail.copyApplyLink": "Copy apply link",
+  "landlordPropertyDetail.copyRequestDateLink": "Copy viewing link",
   "landlordPropertyDetail.edit": "Edit",
   "landlordPropertyDetail.deleting": "Deleting...",
   "landlordPropertyDetail.delete": "Delete",
@@ -232,7 +233,17 @@ const en = {
   "apply.bookViewing": "Book this viewing",
   "apply.booking": "Booking...",
   "apply.spotsLeft": "{count} spots left",
-  "apply.orApplyDirectly": "Or apply without a viewing",
+  "apply.noOpenSlots": "There are no open viewing times right now. Check back later.",
+  "apply.needsViewingFirst": "Book a viewing before you can apply.",
+  "apply.goToBooking": "Find a viewing time",
+  "apply.missingRequirements": "Complete your profile before applying:",
+  "apply.completeProfile": "Complete your profile",
+
+  // src/app/requestdate/[propertyId]/RequestDatePageClient.tsx
+  "requestDate.viewingBooked": "You've booked a viewing. Status:",
+
+  // src/lib/applicationRequirements.ts
+  "applyGate.photo": "Profile photo",
 
   // src/app/landlord/properties/[id]/PropertyPipelineClient.tsx (viewing slots)
   "viewingSlots.title": "Viewing slots",

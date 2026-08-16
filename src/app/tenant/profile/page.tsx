@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { updateUserProfile } from "@/lib/user";
-import { buildTenantSnapshot, resyncTenantSnapshot } from "@/lib/application";
+import { resyncTenantSnapshot } from "@/lib/application";
 import { ProfileHeader } from "@/components/ProfileHeader";
 import { DocumentUploadField } from "@/components/DocumentUploadField";
 import type { TranslationKey } from "@/lib/i18n/en";
@@ -49,8 +49,8 @@ export default function TenantProfilePage() {
   // Needed by four call sites (main save, plus one per document field) -
   // overrides let a document handler reflect its own just-changed flag
   // immediately, without waiting for React to commit the setState call.
-  function currentSnapshot(overrides?: Partial<Pick<UserProfile, DocumentFlag>>) {
-    return buildTenantSnapshot({
+  function currentProfileFields(overrides?: Partial<Pick<UserProfile, DocumentFlag>>) {
+    return {
       firstName,
       lastName,
       email: profile!.email,
@@ -61,7 +61,7 @@ export default function TenantProfilePage() {
       hasDebtRegisterDocument: overrides?.hasDebtRegisterDocument ?? hasDebtRegisterDocument,
       hasIdDocument: overrides?.hasIdDocument ?? hasIdDocument,
       hasSalaryStatement: overrides?.hasSalaryStatement ?? hasSalaryStatement,
-    });
+    };
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -72,7 +72,7 @@ export default function TenantProfilePage() {
     setError(null);
     try {
       await updateUserProfile(user.uid, { firstName, lastName, phone, salaryRange, about, jobTitle });
-      await resyncTenantSnapshot(user.uid, currentSnapshot());
+      await resyncTenantSnapshot(user.uid, currentProfileFields());
       setSaved(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : t("common.somethingWrong"));
@@ -85,7 +85,7 @@ export default function TenantProfilePage() {
     return async (hasDocument: boolean) => {
       if (!user) return;
       await updateUserProfile(user.uid, { [flag]: hasDocument });
-      await resyncTenantSnapshot(user.uid, currentSnapshot({ [flag]: hasDocument }));
+      await resyncTenantSnapshot(user.uid, currentProfileFields({ [flag]: hasDocument }));
       setFlag(hasDocument);
     };
   }

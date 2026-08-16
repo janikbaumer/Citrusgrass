@@ -53,10 +53,24 @@ service cloud.firestore {
         request.auth.uid == request.resource.data.tenantId &&
         request.resource.data.ownerId ==
           get(/databases/$(database)/documents/properties/$(request.resource.data.propertyId)).data.ownerId;
+      // Three ways a caller can update an application:
+      //  - the owner (landlord) changing status via the pipeline board -
+      //    any fields, no extra checks beyond auth.
+      //  - the tenant re-syncing their own `tenant` snapshot after editing
+      //    their profile (resyncTenantSnapshot in src/lib/application.ts) -
+      //    only the `tenant` field, any status.
+      //  - the tenant submitting the full application from a prior viewing
+      //    request (submitApplication in src/lib/application.ts) - only
+      //    allowed as the one-way viewing_requested -> application_received
+      //    transition, and only `tenant`/`status`/`updatedAt` together.
       allow update: if request.auth != null && (
         request.auth.uid == resource.data.ownerId ||
         (request.auth.uid == resource.data.tenantId &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tenant']))
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tenant'])) ||
+        (request.auth.uid == resource.data.tenantId &&
+          resource.data.status == "viewing_requested" &&
+          request.resource.data.status == "application_received" &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tenant', 'status', 'updatedAt']))
       );
       allow delete: if request.auth != null &&
         (request.auth.uid == resource.data.tenantId || request.auth.uid == resource.data.ownerId);

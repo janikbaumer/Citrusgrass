@@ -164,7 +164,7 @@ export default function BrowsePage() {
           {filtered.map((property) => (
             <li key={property.id}>
               <Link
-                href={`/apply/${property.id}`}
+                href={`/requestdate/${property.id}`}
                 className="block rounded-2xl bg-surface p-4 shadow-warm-sm transition hover:shadow-warm"
               >
                 <p className="font-medium">{formatPropertyAddress(property)}</p>

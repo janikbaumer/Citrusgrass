@@ -24,7 +24,7 @@ export default function PropertyPipelineClient() {
 
   const [property, setProperty] = useState<Property | null | undefined>(undefined);
   const [applications, setApplications] = useState<Application[]>([]);
-  const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState<"requestdate" | "apply" | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendingAccept, setPendingAccept] = useState<{
@@ -58,16 +58,15 @@ export default function PropertyPipelineClient() {
     });
   }, [propertyId, user]);
 
-  async function copyApplyLink() {
-    const link = `${window.location.origin}/apply/${propertyId}`;
+  async function copyToClipboard(text: string) {
     // navigator.clipboard only exists in a secure context (HTTPS, or
     // http://localhost) - fall back to the legacy copy command elsewhere
     // (e.g. testing over the dev server's plain-HTTP network address).
     if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(text);
     } else {
       const textarea = document.createElement("textarea");
-      textarea.value = link;
+      textarea.value = text;
       textarea.style.position = "fixed";
       textarea.style.opacity = "0";
       document.body.appendChild(textarea);
@@ -75,8 +74,18 @@ export default function PropertyPipelineClient() {
       document.execCommand("copy");
       document.body.removeChild(textarea);
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  }
+
+  async function copyRequestDateLink() {
+    await copyToClipboard(`${window.location.origin}/requestdate/${propertyId}`);
+    setCopiedLink("requestdate");
+    setTimeout(() => setCopiedLink(null), 2000);
+  }
+
+  async function copyApplyLink() {
+    await copyToClipboard(`${window.location.origin}/apply/${propertyId}`);
+    setCopiedLink("apply");
+    setTimeout(() => setCopiedLink(null), 2000);
   }
 
   async function confirmDelete() {
@@ -133,10 +142,20 @@ export default function PropertyPipelineClient() {
         <div className="flex flex-col items-end gap-2">
           <div className="flex flex-wrap gap-3">
             <button
+              onClick={copyRequestDateLink}
+              className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:bg-bg"
+            >
+              {copiedLink === "requestdate"
+                ? t("landlordPropertyDetail.linkCopied")
+                : t("landlordPropertyDetail.copyRequestDateLink")}
+            </button>
+            <button
               onClick={copyApplyLink}
               className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:bg-bg"
             >
-              {copied ? t("landlordPropertyDetail.linkCopied") : t("landlordPropertyDetail.copyApplyLink")}
+              {copiedLink === "apply"
+                ? t("landlordPropertyDetail.linkCopied")
+                : t("landlordPropertyDetail.copyApplyLink")}
             </button>
             <Link
               href={`/landlord/properties/${propertyId}/edit`}

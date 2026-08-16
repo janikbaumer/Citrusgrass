@@ -49,6 +49,21 @@ export function buildTenantSnapshot(
   return snapshot;
 }
 
+// Used when booking a viewing (the applications doc is created before the
+// tenant has "applied") - only the fields backend/app.py's cancellation-
+// notify endpoint reads (tenant.email, tenant.firstName), so a landlord
+// doesn't see the full profile until the tenant actually applies via
+// submitApplication below.
+export function buildMinimalTenantSnapshot(
+  profile: Pick<UserProfile, "firstName" | "lastName" | "email">
+): TenantSnapshot {
+  return {
+    firstName: profile.firstName,
+    lastName: profile.lastName,
+    email: profile.email,
+  };
+}
+
 export function buildPropertySnapshot(property: Property): PropertySnapshot {
   return {
     street: property.street,
@@ -84,13 +99,28 @@ export async function findExistingApplication(
 // update this one field on their own applications - but keeps the
 // landlord-visible data as fresh as the tenant's last profile save
 // instead of permanently frozen at apply-time.
-export async function resyncTenantSnapshot(tenantId: string, tenant: TenantSnapshot): Promise<void> {
+//
+// Takes the raw profile fields (not a pre-built snapshot) because a
+// still-"viewing_requested" application must only ever be re-synced with
+// the minimal snapshot - the tenant hasn't applied yet, so their full
+// profile (phone, salary, documents) shouldn't leak onto it just because
+// they edited their profile in the meantime. Applications past that stage
+// get the full snapshot, same as before.
+export async function resyncTenantSnapshot(
+  tenantId: string,
+  profile: Parameters<typeof buildTenantSnapshot>[0]
+): Promise<void> {
   const q = query(collection(db, "applications"), where("tenantId", "==", tenantId));
   const snapshot = await getDocs(q);
   if (snapshot.empty) return;
+  const fullSnapshot = buildTenantSnapshot(profile);
+  const minimalSnapshot = buildMinimalTenantSnapshot(profile);
   const batch = writeBatch(db);
   snapshot.docs.forEach((docSnapshot) => {
-    batch.update(docSnapshot.ref, { tenant });
+    const status = docSnapshot.data().status as PipelineStatus;
+    batch.update(docSnapshot.ref, {
+      tenant: status === "viewing_requested" ? minimalSnapshot : fullSnapshot,
+    });
   });
   await batch.commit();
 }
@@ -124,6 +154,26 @@ export async function createApplication(
   };
   const ref = await addDoc(collection(db, "applications"), data);
   return { id: ref.id, ...data };
+}
+
+// Transitions an existing viewing_requested application into a full
+// application: rewrites `tenant` to the full profile snapshot and flips
+// status to "application_received". This is the only place a status
+// change happens without going through updateApplicationStatus below -
+// kept separate because it's tenant-initiated (not landlord-initiated)
+// and bundles a `tenant` field rewrite the landlord-facing status changes
+// never do. See firestore.rules for the matching update-rule branch,
+// which only permits this exact viewing_requested -> application_received
+// transition for the tenant who owns the application.
+export async function submitApplication(
+  applicationId: string,
+  tenant: TenantSnapshot
+): Promise<void> {
+  await updateDoc(doc(db, "applications", applicationId), {
+    tenant,
+    status: "application_received" satisfies PipelineStatus,
+    updatedAt: Date.now(),
+  });
 }
 
 export async function updateApplicationStatus(
