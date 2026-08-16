@@ -243,11 +243,16 @@ const en = {
   "viewingSlots.addSlot": "Add slot",
   "viewingSlots.adding": "Adding...",
   "viewingSlots.remove": "Remove",
+  "viewingSlots.removing": "Removing...",
+  "viewingSlots.confirmRemoveMessage":
+    "{count} tenant(s) have booked this slot - they'll be notified by email that it's cancelled.",
+  "viewingSlots.confirmRemoveButton": "Cancel viewing & notify",
   "viewingSlots.noSlots": "No viewing slots yet.",
   "viewingSlots.booked": "{booked}/{capacity} booked",
 
   // src/components/PipelineBoard.tsx + TenantPipelineBoard.tsx
   "pipelineBoard.viewingTime": "Viewing:",
+  "pipelineBoard.viewingCancelled": "Viewing cancelled",
 
   // src/app/about/page.tsx
   "about.title": "About us",

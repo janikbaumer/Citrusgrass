@@ -33,6 +33,29 @@ export async function deleteViewingSlot(propertyId: string, slotId: string): Pro
   await deleteDoc(doc(db, "properties", propertyId, "viewingSlots", slotId));
 }
 
+// Emails every tenant currently booked on this slot before it's deleted -
+// call this and let it succeed first, then delete the slot. Talks to the
+// backend/ service (the only non-Firebase endpoint this app calls), which
+// independently re-verifies the caller owns the property rather than
+// trusting propertyId/slotId from the client.
+export async function notifyViewingSlotCancelled(
+  propertyId: string,
+  slotId: string,
+  idToken: string
+): Promise<void> {
+  const response = await fetch("/api/notify-viewing-cancelled", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${idToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ propertyId, slotId }),
+  });
+  if (!response.ok) {
+    throw new Error("Failed to notify tenants of the cancelled viewing.");
+  }
+}
+
 export async function getUpcomingViewingSlots(propertyId: string): Promise<ViewingSlot[]> {
   // Filters on endTime, not startTime - a slot that's already started but
   // hasn't ended yet (or one whose capacity is still open) shouldn't

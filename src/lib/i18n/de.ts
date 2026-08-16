@@ -217,10 +217,15 @@ const de: Record<TranslationKey, string> = {
   "viewingSlots.addSlot": "Termin hinzufügen",
   "viewingSlots.adding": "Wird hinzugefügt...",
   "viewingSlots.remove": "Entfernen",
+  "viewingSlots.removing": "Wird entfernt...",
+  "viewingSlots.confirmRemoveMessage":
+    "{count} Mieter haben diesen Termin gebucht - sie werden per E-Mail über die Absage informiert.",
+  "viewingSlots.confirmRemoveButton": "Absagen & informieren",
   "viewingSlots.noSlots": "Noch keine Besichtigungstermine.",
   "viewingSlots.booked": "{booked}/{capacity} gebucht",
 
   "pipelineBoard.viewingTime": "Besichtigung:",
+  "pipelineBoard.viewingCancelled": "Besichtigung abgesagt",
 
   "about.title": "Über uns",
   "about.p1":

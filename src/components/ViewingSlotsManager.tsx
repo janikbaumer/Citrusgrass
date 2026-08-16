@@ -3,11 +3,18 @@
 import { useEffect, useState } from "react";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { createViewingSlot, deleteViewingSlot } from "@/lib/viewingSlot";
+import {
+  createViewingSlot,
+  deleteViewingSlot,
+  notifyViewingSlotCancelled,
+} from "@/lib/viewingSlot";
 import { formatViewingSlotTime, type ViewingSlot } from "@/lib/types";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 export function ViewingSlotsManager({ propertyId }: { propertyId: string }) {
+  const { user } = useAuth();
   const { t, language } = useLanguage();
   const [slots, setSlots] = useState<ViewingSlot[]>([]);
   const [date, setDate] = useState("");
@@ -15,6 +22,8 @@ export function ViewingSlotsManager({ propertyId }: { propertyId: string }) {
   const [endTime, setEndTime] = useState("");
   const [capacity, setCapacity] = useState("");
   const [adding, setAdding] = useState(false);
+  const [slotToRemove, setSlotToRemove] = useState<ViewingSlot | null>(null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -58,8 +67,29 @@ export function ViewingSlotsManager({ propertyId }: { propertyId: string }) {
     }
   }
 
-  async function handleRemoveSlot(slotId: string) {
-    await deleteViewingSlot(propertyId, slotId);
+  function handleRemoveClick(slot: ViewingSlot) {
+    if (slot.bookedCount > 0) {
+      setSlotToRemove(slot);
+    } else {
+      void removeSlot(slot);
+    }
+  }
+
+  async function removeSlot(slot: ViewingSlot) {
+    setSlotToRemove(null);
+    setError(null);
+    setRemovingId(slot.id);
+    try {
+      if (slot.bookedCount > 0 && user) {
+        const idToken = await user.getIdToken();
+        await notifyViewingSlotCancelled(propertyId, slot.id, idToken);
+      }
+      await deleteViewingSlot(propertyId, slot.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("common.somethingWrong"));
+    } finally {
+      setRemovingId(null);
+    }
   }
 
   return (
@@ -152,16 +182,28 @@ export function ViewingSlotsManager({ propertyId }: { propertyId: string }) {
                 </span>
                 <button
                   type="button"
-                  onClick={() => handleRemoveSlot(slot.id)}
-                  className="text-xs font-medium text-danger underline underline-offset-2"
+                  onClick={() => handleRemoveClick(slot)}
+                  disabled={removingId === slot.id}
+                  className="text-xs font-medium text-danger underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {t("viewingSlots.remove")}
+                  {removingId === slot.id ? t("viewingSlots.removing") : t("viewingSlots.remove")}
                 </button>
               </span>
             </li>
           ))}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={!!slotToRemove}
+        message={t("viewingSlots.confirmRemoveMessage", {
+          count: String(slotToRemove?.bookedCount ?? 0),
+        })}
+        confirmLabel={t("viewingSlots.confirmRemoveButton")}
+        onConfirm={() => slotToRemove && removeSlot(slotToRemove)}
+        onCancel={() => setSlotToRemove(null)}
+        danger
+      />
     </div>
   );
 }

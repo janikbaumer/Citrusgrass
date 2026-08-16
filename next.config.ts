@@ -14,5 +14,12 @@ export default function nextConfig(phase: string): NextConfig {
     allowedDevOrigins: process.env.TAILSCALE_HOSTNAME
       ? [process.env.TAILSCALE_HOSTNAME]
       : [],
+    // Mirrors the production Caddyfile's `handle_path /api/*` reverse proxy
+    // to the backend/ container, so features like viewing-slot-cancellation
+    // emails are testable against `npm run dev` too. Static export can't use
+    // rewrites, but this branch never runs during a production build.
+    async rewrites() {
+      return [{ source: "/api/:path*", destination: "http://127.0.0.1:8001/:path*" }];
+    },
   };
 }

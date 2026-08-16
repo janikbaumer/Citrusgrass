@@ -70,11 +70,33 @@ export function PipelineBoard({ applications, onStatusChange }: PipelineBoardPro
                     <p className="text-xs text-muted">{application.tenant.jobTitle}</p>
                   )}
                   {application.viewingStartTime && application.viewingEndTime && (
-                    <p className="mt-1 text-xs font-medium text-accent">
-                      {t("pipelineBoard.viewingTime")}{" "}
-                      {formatViewingSlotTime(
-                        { startTime: application.viewingStartTime, endTime: application.viewingEndTime },
-                        language
+                    <p
+                      className={`mt-1 text-xs font-medium ${
+                        application.viewingCancelled ? "text-danger" : "text-accent"
+                      }`}
+                    >
+                      {application.viewingCancelled ? (
+                        <>
+                          <span className="line-through">
+                            {t("pipelineBoard.viewingTime")}{" "}
+                            {formatViewingSlotTime(
+                              {
+                                startTime: application.viewingStartTime,
+                                endTime: application.viewingEndTime,
+                              },
+                              language
+                            )}
+                          </span>{" "}
+                          ({t("pipelineBoard.viewingCancelled")})
+                        </>
+                      ) : (
+                        <>
+                          {t("pipelineBoard.viewingTime")}{" "}
+                          {formatViewingSlotTime(
+                            { startTime: application.viewingStartTime, endTime: application.viewingEndTime },
+                            language
+                          )}
+                        </>
                       )}
                     </p>
                   )}

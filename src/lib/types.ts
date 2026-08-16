@@ -151,6 +151,11 @@ export interface Application {
   viewingSlotId?: string;
   viewingStartTime?: number;
   viewingEndTime?: number;
+  // Set by the backend/ notify-viewing-cancelled service (via Admin SDK,
+  // bypassing security rules) when the landlord cancels the booked slot -
+  // the time fields above are left untouched so the original booked time
+  // is still shown alongside the cancelled state.
+  viewingCancelled?: boolean;
 }
 
 // A landlord-published viewing time for a property. Modeled as a

@@ -255,14 +255,32 @@ export default function ApplyPageClient() {
               </span>
             </p>
             {existingApplication.viewingStartTime && existingApplication.viewingEndTime && (
-              <p className="text-sm text-muted">
-                {t("pipelineBoard.viewingTime")}{" "}
-                {formatViewingSlotTime(
-                  {
-                    startTime: existingApplication.viewingStartTime,
-                    endTime: existingApplication.viewingEndTime,
-                  },
-                  language
+              <p className={`text-sm ${existingApplication.viewingCancelled ? "text-danger" : "text-muted"}`}>
+                {existingApplication.viewingCancelled ? (
+                  <>
+                    <span className="line-through">
+                      {t("pipelineBoard.viewingTime")}{" "}
+                      {formatViewingSlotTime(
+                        {
+                          startTime: existingApplication.viewingStartTime,
+                          endTime: existingApplication.viewingEndTime,
+                        },
+                        language
+                      )}
+                    </span>{" "}
+                    ({t("pipelineBoard.viewingCancelled")})
+                  </>
+                ) : (
+                  <>
+                    {t("pipelineBoard.viewingTime")}{" "}
+                    {formatViewingSlotTime(
+                      {
+                        startTime: existingApplication.viewingStartTime,
+                        endTime: existingApplication.viewingEndTime,
+                      },
+                      language
+                    )}
+                  </>
                 )}
               </p>
             )}

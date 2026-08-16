@@ -33,6 +33,11 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.local.example
+!backend/.env.example
+
+# backend secrets
+backend/*service_account*.json
+backend/__pycache__/
 
 # vercel
 .vercel

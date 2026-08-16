@@ -61,11 +61,33 @@ export function TenantPipelineBoard({ applications }: TenantPipelineBoardProps) 
                       <p className="mt-1 text-xs text-danger">{t("common.listingUnavailable")}</p>
                     )}
                     {application.viewingStartTime && application.viewingEndTime && (
-                      <p className="mt-1 text-xs font-medium text-accent">
-                        {t("pipelineBoard.viewingTime")}{" "}
-                        {formatViewingSlotTime(
-                          { startTime: application.viewingStartTime, endTime: application.viewingEndTime },
-                          language
+                      <p
+                        className={`mt-1 text-xs font-medium ${
+                          application.viewingCancelled ? "text-danger" : "text-accent"
+                        }`}
+                      >
+                        {application.viewingCancelled ? (
+                          <>
+                            <span className="line-through">
+                              {t("pipelineBoard.viewingTime")}{" "}
+                              {formatViewingSlotTime(
+                                {
+                                  startTime: application.viewingStartTime,
+                                  endTime: application.viewingEndTime,
+                                },
+                                language
+                              )}
+                            </span>{" "}
+                            ({t("pipelineBoard.viewingCancelled")})
+                          </>
+                        ) : (
+                          <>
+                            {t("pipelineBoard.viewingTime")}{" "}
+                            {formatViewingSlotTime(
+                              { startTime: application.viewingStartTime, endTime: application.viewingEndTime },
+                              language
+                            )}
+                          </>
                         )}
                       </p>
                     )}
