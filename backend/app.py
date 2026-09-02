@@ -1,4 +1,5 @@
 import os
+import re
 import smtplib
 from datetime import datetime, timezone
 from email.mime.text import MIMEText
@@ -93,6 +94,30 @@ def send_email(to: str, first_name: str, address: str, start_ms: int, end_ms: in
         server.starttls()
         server.login(SMTP_USERNAME, SMTP_PASSWORD)
         server.send_message(message)
+
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class WaitlistRequest(BaseModel):
+    email: str
+
+
+@app.post("/waitlist-signup")
+def waitlist_signup(payload: WaitlistRequest):
+    email = payload.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Invalid email address")
+
+    # Doc ID is the email itself, so a repeat signup just overwrites
+    # createdAt instead of creating duplicate entries - no query needed to
+    # dedupe. Public, unauthenticated endpoint (the coming-soon page has no
+    # signed-in user) - written via the Admin SDK so no Firestore rule
+    # needs to allow public writes to this collection at all.
+    db.collection("waitlist").document(email).set(
+        {"email": email, "createdAt": datetime.now(timezone.utc).isoformat()}
+    )
+    return {"ok": True}
 
 
 class NotifyRequest(BaseModel):
