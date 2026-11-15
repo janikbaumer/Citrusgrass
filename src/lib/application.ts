@@ -32,6 +32,7 @@ export function buildTenantSnapshot(
     | "hasDebtRegisterDocument"
     | "hasIdDocument"
     | "hasSalaryStatement"
+    | "hasEmploymentConfirmation"
   >
 ): TenantSnapshot {
   const snapshot: TenantSnapshot = {
@@ -46,6 +47,7 @@ export function buildTenantSnapshot(
   if (profile.hasDebtRegisterDocument) snapshot.hasDebtRegisterDocument = true;
   if (profile.hasIdDocument) snapshot.hasIdDocument = true;
   if (profile.hasSalaryStatement) snapshot.hasSalaryStatement = true;
+  if (profile.hasEmploymentConfirmation) snapshot.hasEmploymentConfirmation = true;
   return snapshot;
 }
 
@@ -74,6 +76,8 @@ export function buildPropertySnapshot(property: Property): PropertySnapshot {
     rent: property.rent,
     additionalCosts: property.additionalCosts,
     availableFrom: property.availableFrom,
+    title: property.title,
+    type: property.type,
   };
 }
 
@@ -174,6 +178,25 @@ export async function submitApplication(
     status: "application_received" satisfies PipelineStatus,
     updatedAt: Date.now(),
   });
+}
+
+// Sets the "Opened" step's flag exactly once - subsequent opens are no-ops,
+// so openedAt always reflects the *first* time a landlord looked at this
+// application, not the most recent.
+export async function markApplicationOpened(applicationId: string, alreadyOpened: boolean): Promise<void> {
+  if (alreadyOpened) return;
+  await updateDoc(doc(db, "applications", applicationId), {
+    openedByLandlord: true,
+    openedAt: Date.now(),
+  });
+}
+
+export async function confirmViewingByTenant(applicationId: string): Promise<void> {
+  await updateDoc(doc(db, "applications", applicationId), { viewingConfirmedByTenant: true });
+}
+
+export async function setApplicationArchived(applicationId: string, archived: boolean): Promise<void> {
+  await updateDoc(doc(db, "applications", applicationId), { archivedByTenant: archived });
 }
 
 export async function updateApplicationStatus(

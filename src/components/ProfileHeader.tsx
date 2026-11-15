@@ -4,13 +4,16 @@ import { useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { deleteProfilePicture, updateUserProfile, uploadProfilePicture } from "@/lib/user";
-import { displayName, getProfileCompletion } from "@/lib/types";
-import type { UserRole } from "@/lib/types";
+import { displayName } from "@/lib/types";
 import { Avatar } from "@/components/Avatar";
+import { Pill } from "@/components/ui/Pill";
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
-export function ProfileHeader({ role }: { role: UserRole }) {
+// The profile cover from design artboard 04: a deep-green band with two
+// decorative circles, a large avatar overlapping it, the name set in the
+// display face, and verification pills.
+export function ProfileHeader({ activeApplications }: { activeApplications?: number }) {
   const { user, profile } = useAuth();
   const { t } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -59,80 +62,121 @@ export function ProfileHeader({ role }: { role: UserRole }) {
     }
   }
 
-  const completion = getProfileCompletion(profile);
+  const prefs = profile.searchPreferences;
+  const headline = [
+    profile.jobTitle,
+    prefs?.minRooms
+      ? t("profileHeader.lookingForRooms", {
+          min: String(prefs.minRooms),
+          max: String(prefs.maxRooms ?? prefs.minRooms),
+          city: prefs.locations?.[0] ?? "",
+        })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  const referenceCount = profile.references?.length ?? 0;
 
   return (
-    <div className="mb-6 overflow-hidden rounded-2xl bg-surface shadow-warm-sm">
-      <div className="zest-glow-top h-20 bg-good-bg sm:h-24" />
+    <div className="overflow-hidden rounded-[28px]">
+      <div className="relative h-[140px] overflow-hidden bg-brand sm:h-[180px]">
+        <span className="absolute -right-16 -top-24 h-72 w-72 rounded-full bg-accent" aria-hidden="true" />
+        <span
+          className="absolute -bottom-32 right-48 h-56 w-56 rounded-full"
+          style={{ background: "#3C6247" }}
+          aria-hidden="true"
+        />
+      </div>
 
-      <div className="px-6 pb-6">
-        <div className="-mt-10 sm:-mt-12">
-          <div className="relative inline-block h-20 w-20 shrink-0 rounded-full border-4 border-surface sm:h-24 sm:w-24">
-            <Avatar profile={profile} className="h-full w-full text-xl sm:text-2xl" />
-
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploading}
-              aria-label={t("profile.changePhoto")}
-              className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-warm-sm transition hover:bg-bg disabled:cursor-not-allowed disabled:opacity-60"
+      <div className="flex flex-col gap-4 pb-7">
+        {/* `relative` so this row stacks above the positioned cover band it
+            overlaps - otherwise the cover paints over the avatar's top half. */}
+        <div className="relative -mt-[58px] flex items-end justify-between sm:-mt-[74px]">
+          <Avatar
+            profile={profile}
+            className="h-28 w-28 border-[6px] border-white text-4xl font-semibold sm:h-[140px] sm:w-[140px] sm:text-[44px]"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            aria-label={t("profile.changePhoto")}
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-control bg-white text-brand transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-[18px] w-[18px]"
             >
-              <svg
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-4 w-4"
-              >
-                <path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h1.13a1.5 1.5 0 0 0 1.28-.72l.4-.66A1.5 1.5 0 0 1 9.59 4h.82a1.5 1.5 0 0 1 1.28.72l.4.66A1.5 1.5 0 0 0 13.37 6h1.13A1.5 1.5 0 0 1 16 7.5v6A1.5 1.5 0 0 1 14.5 15h-9A1.5 1.5 0 0 1 4 13.5v-6Z" />
-                <circle cx="10" cy="10.5" r="2.5" />
+              <path d="M4 20h4l10-10-4-4L4 16z" />
+              <path d="M13.5 6.5l4 4" />
+            </svg>
+          </button>
+          <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <h1 className="font-display text-[32px] font-extrabold text-ink sm:text-[44px]">
+            {displayName(profile)}
+          </h1>
+          {headline && <p className="text-base leading-relaxed text-body">{headline}</p>}
+          {prefs?.locations?.[0] && (
+            <span className="flex items-center gap-1.5 text-[13px] text-muted">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-[15px] w-[15px]">
+                <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z" />
+                <circle cx="12" cy="10" r="2.5" />
               </svg>
-            </button>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-          </div>
+              {prefs.locations[0]}
+            </span>
+          )}
         </div>
 
-        <div className="mt-3">
-          <h1 className="text-xl font-semibold text-ink sm:text-2xl">{displayName(profile)}</h1>
-          <span className="mt-1 inline-block rounded-full bg-accent/15 px-2 py-0.5 text-xs font-medium capitalize text-accent">
-            {t(`roles.${role}`)}
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {profile.hasDebtRegisterDocument && (
+            <Pill tone="soft">
+              <CheckIcon />
+              {t("profileHeader.debtExtract")}
+            </Pill>
+          )}
+          {referenceCount > 0 && (
+            <Pill tone="soft">
+              <CheckIcon />
+              {t("profileHeader.references", { count: String(referenceCount) })}
+            </Pill>
+          )}
+          {!!activeApplications && activeApplications > 0 && (
+            <Pill tone="neutral">
+              {t("profileHeader.activeApplications", { count: String(activeApplications) })}
+            </Pill>
+          )}
         </div>
 
-        <div className="mt-3 max-w-xs">
-          <div className="mb-1 flex items-center justify-between text-xs font-medium text-muted">
-            <span>{t("profile.completion", { percent: String(completion) })}</span>
-          </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-line">
-            <div
-              className="h-full rounded-full bg-accent transition-[width]"
-              style={{ width: `${completion}%` }}
-            />
-          </div>
-        </div>
-
-        {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
 
         {profile.photoURL && (
           <button
             type="button"
             onClick={handleRemovePhoto}
             disabled={uploading}
-            className="mt-2 text-xs text-muted underline underline-offset-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
+            className="self-start text-xs text-muted underline underline-offset-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
           >
             {t("profile.removePhoto")}
           </button>
         )}
       </div>
     </div>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-3.5 w-3.5">
+      <path d="M5 12.5l4.5 4.5L19 7" />
+    </svg>
   );
 }

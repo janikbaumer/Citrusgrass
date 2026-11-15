@@ -1,12 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Pill } from "@/components/ui/Pill";
 import Link from "next/link";
 import { collection, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { formatPropertyAddress, formatPropertySummary } from "@/lib/types";
+import {
+  formatPropertyAddress,
+  formatPropertySummary,
+  isAcceptingApplications,
+  propertyStatusLabelKey,
+} from "@/lib/types";
 import type { Property } from "@/lib/types";
 import { EmptyStateIllustration } from "@/components/illustrations/EmptyStateIllustration";
 
@@ -69,22 +75,14 @@ export default function PropertiesPage() {
               <p className="font-medium">{formatPropertyAddress(property)}</p>
               <p className="text-sm text-muted">{formatPropertySummary(property)}</p>
               <div className="mt-2 flex gap-2">
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                    property.isPubliclyListed === true
-                      ? "bg-accent/15 text-accent"
-                      : "bg-bg text-muted"
-                  }`}
-                >
+                <Pill tone={property.isPubliclyListed === true ? "soft" : "neutral"}>
                   {property.isPubliclyListed === true
                     ? t("property.publiclyListed")
                     : t("landlordProperties.inviteOnly")}
-                </span>
-                {property.status === "rented" && (
-                  <span className="rounded-full bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger">
-                    {t("property.statusRented")}
-                  </span>
-                )}
+                </Pill>
+                <Pill tone={isAcceptingApplications(property.status) ? "lime" : "neutral"}>
+                  {t(propertyStatusLabelKey(property.status))}
+                </Pill>
               </div>
             </Link>
           </li>

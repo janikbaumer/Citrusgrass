@@ -21,7 +21,11 @@ export default function DashboardPage() {
       router.replace("/onboarding");
       return;
     }
-    router.replace(`/${profile.role}/dashboard`);
+    // Roles are merged (see useRequireAccount) - both dashboards are open
+    // to everyone, so this picks the one that matches how the account is
+    // actually used: the listing side for a company account, the feed
+    // for everyone else.
+    router.replace(profile.accountKind === "company" ? "/landlord/dashboard" : "/tenant/dashboard");
   }, [loading, user, profile, router]);
 
   return (

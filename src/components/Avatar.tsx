@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import type { UserProfile } from "@/lib/types";
 
 export function Avatar({
@@ -8,13 +11,17 @@ export function Avatar({
   className?: string;
 }) {
   const initials = `${profile.firstName?.[0] || ""}${profile.lastName?.[0] || ""}`.toUpperCase();
+  // Remember which URL failed (not just a boolean), so uploading a new photo
+  // - a new URL - gets a fresh attempt instead of staying on the fallback.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-  if (profile.photoURL) {
+  if (profile.photoURL && profile.photoURL !== failedSrc) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
         src={profile.photoURL}
         alt=""
+        onError={() => setFailedSrc(profile.photoURL ?? null)}
         className={`rounded-full object-cover ${className}`}
       />
     );

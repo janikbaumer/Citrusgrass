@@ -1,221 +1,39 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { createProperty } from "@/lib/property";
+import { updateUserProfile } from "@/lib/user";
+import { displayName } from "@/lib/types";
+import { ListingForm, type ListingFormValues } from "@/components/ListingForm";
 
 export default function NewPropertyPage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { t } = useLanguage();
 
-  const [street, setStreet] = useState("");
-  const [zipCode, setZipCode] = useState("");
-  const [city, setCity] = useState("");
-  const [sizeSqm, setSizeSqm] = useState("");
-  const [rooms, setRooms] = useState("");
-  const [rent, setRent] = useState("");
-  const [additionalCosts, setAdditionalCosts] = useState("");
-  const [availableFrom, setAvailableFrom] = useState("");
-  const [description, setDescription] = useState("");
-  const [isPubliclyListed, setIsPubliclyListed] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!user) return;
-    setError(null);
-    setSubmitting(true);
-    try {
-      const propertyId = await createProperty(user.uid, {
-        street,
-        zipCode,
-        city,
-        sizeSqm: Number(sizeSqm),
-        rooms: Number(rooms),
-        rent: Number(rent),
-        additionalCosts: Number(additionalCosts),
-        availableFrom,
-        description,
-        isPubliclyListed,
-      });
-      router.push(`/landlord/properties/${propertyId}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("common.somethingWrong"));
-    } finally {
-      setSubmitting(false);
+  async function handleSubmit(values: ListingFormValues, postAs: "private" | "company") {
+    if (!user || !profile) return;
+    const ownerName =
+      postAs === "company" && profile.company?.legalName
+        ? profile.company.legalName
+        : displayName(profile);
+    // The account's kind follows whichever identity they chose to post
+    // under - it is the only place the app asks.
+    if (profile.accountKind !== postAs) {
+      await updateUserProfile(user.uid, { accountKind: postAs });
     }
+    const propertyId = await createProperty(user.uid, ownerName, values);
+    router.push(`/landlord/properties/${propertyId}`);
   }
 
   return (
-    <main className="mx-auto w-full max-w-md px-6 py-10 sm:py-16">
-      <h1 className="mb-6 text-center text-2xl font-semibold">{t("landlordPropertiesNew.title")}</h1>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label htmlFor="street" className="mb-1 block text-sm font-medium text-ink">
-            {t("property.street")}
-          </label>
-          <input
-            id="street"
-            type="text"
-            required
-            value={street}
-            onChange={(e) => setStreet(e.target.value)}
-            placeholder="Bahnhofstrasse 12"
-            className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="zipCode" className="mb-1 block text-sm font-medium text-ink">
-              {t("property.zip")}
-            </label>
-            <input
-              id="zipCode"
-              type="text"
-              required
-              value={zipCode}
-              onChange={(e) => setZipCode(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-            />
-          </div>
-          <div>
-            <label htmlFor="city" className="mb-1 block text-sm font-medium text-ink">
-              {t("property.city")}
-            </label>
-            <input
-              id="city"
-              type="text"
-              required
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="rooms" className="mb-1 block text-sm font-medium text-ink">
-              {t("property.rooms")}
-            </label>
-            <input
-              id="rooms"
-              type="number"
-              min="0"
-              step="0.5"
-              required
-              value={rooms}
-              onChange={(e) => setRooms(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-            />
-          </div>
-          <div>
-            <label htmlFor="sizeSqm" className="mb-1 block text-sm font-medium text-ink">
-              {t("property.size")}
-            </label>
-            <input
-              id="sizeSqm"
-              type="number"
-              min="0"
-              required
-              value={sizeSqm}
-              onChange={(e) => setSizeSqm(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="rent" className="mb-1 block text-sm font-medium text-ink">
-              {t("property.rent")}
-            </label>
-            <input
-              id="rent"
-              type="number"
-              min="0"
-              required
-              value={rent}
-              onChange={(e) => setRent(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-            />
-          </div>
-          <div>
-            <label
-              htmlFor="additionalCosts"
-              className="mb-1 block text-sm font-medium text-ink"
-            >
-              {t("property.additionalCosts")}
-            </label>
-            <input
-              id="additionalCosts"
-              type="number"
-              min="0"
-              required
-              value={additionalCosts}
-              onChange={(e) => setAdditionalCosts(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="availableFrom" className="mb-1 block text-sm font-medium text-ink">
-            {t("property.availableFrom")}
-          </label>
-          <input
-            id="availableFrom"
-            type="date"
-            required
-            value={availableFrom}
-            onChange={(e) => setAvailableFrom(e.target.value)}
-            className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="description" className="mb-1 block text-sm font-medium text-ink">
-            {t("property.description")} <span className="font-normal text-muted">{t("property.optional")}</span>
-          </label>
-          <textarea
-            id="description"
-            rows={4}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-          />
-        </div>
-
-        <div className="flex items-start gap-3 rounded-xl border border-line bg-surface px-3 py-3">
-          <input
-            id="isPubliclyListed"
-            type="checkbox"
-            checked={isPubliclyListed}
-            onChange={(e) => setIsPubliclyListed(e.target.checked)}
-            className="mt-0.5 accent-accent"
-          />
-          <label htmlFor="isPubliclyListed" className="text-sm text-ink">
-            <span className="block font-medium">{t("property.publiclyListed")}</span>
-            <span className="block text-xs text-muted">{t("property.publiclyListedHelp")}</span>
-          </label>
-        </div>
-
-        {error && <p className="text-sm text-danger">{error}</p>}
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {submitting ? t("landlordPropertiesNew.submitting") : t("landlordPropertiesNew.submit")}
-        </button>
-      </form>
+    <main className="mx-auto w-full max-w-[900px] px-5 py-9 sm:px-8">
+      <h1 className="mb-7 font-display text-[34px] font-extrabold text-ink sm:text-[44px]">
+        {t("landlordPropertiesNew.title")}
+      </h1>
+      <ListingForm submitLabel={t("landlordPropertiesNew.submit")} onSubmit={handleSubmit} />
     </main>
   );
 }

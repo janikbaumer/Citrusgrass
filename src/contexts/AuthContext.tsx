@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { onAuthStateChanged, signOut as firebaseSignOut, type User } from "firebase/auth";
+import { onIdTokenChanged, signOut as firebaseSignOut, type User } from "firebase/auth";
 import { doc, onSnapshot } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import type { UserProfile } from "@/lib/types";
@@ -16,6 +16,13 @@ interface AuthContextValue {
   user: User | null;
   profile: UserProfile | null;
   loading: boolean;
+  // Mirrors user.emailVerified as React state: Firebase mutates the same
+  // User object in place on reload(), so `user` alone wouldn't re-render.
+  emailVerified: boolean;
+  // Re-fetches the user from Firebase (to pick up an email verification
+  // completed in another tab) and forces a fresh ID token, so the
+  // email_verified claim Firestore/Storage rules check is current too.
+  refreshUser: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -26,10 +33,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authResolved, setAuthResolved] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [profileForUid, setProfileForUid] = useState<string | null>(null);
+  const [emailVerified, setEmailVerified] = useState(false);
 
   useEffect(() => {
-    const unsubscribeAuth = onAuthStateChanged(auth, (firebaseUser) => {
+    // onIdTokenChanged (a superset of onAuthStateChanged) so a forced
+    // token refresh in refreshUser() also lands here.
+    const unsubscribeAuth = onIdTokenChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
+      setEmailVerified(firebaseUser?.emailVerified ?? false);
       setAuthResolved(true);
       if (!firebaseUser) {
         setProfile(null);
@@ -51,12 +62,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loading = !authResolved || (!!user && profileForUid !== user.uid);
 
+  async function refreshUser() {
+    const current = auth.currentUser;
+    if (!current) return;
+    await current.reload();
+    await current.getIdToken(true);
+    setEmailVerified(current.emailVerified);
+  }
+
   async function signOut() {
     await firebaseSignOut(auth);
   }
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, signOut }}>
+    <AuthContext.Provider value={{ user, profile, loading, emailVerified, refreshUser, signOut }}>
       {children}
     </AuthContext.Provider>
   );

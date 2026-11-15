@@ -18,20 +18,26 @@ export function PublicHeader({ active }: { active?: (typeof LINKS)[number]["href
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <header className="zest-glow-top px-4 py-5 sm:px-6">
-      <div className="flex items-center justify-between">
-        <BrandLink className="text-lg font-semibold text-ink" />
+    <header className="border-b border-line bg-white px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto flex h-[76px] w-full max-w-[1240px] items-center justify-between gap-6">
+        <BrandLink className="font-display text-2xl font-extrabold text-ink" />
 
-        <nav className="hidden items-center gap-5 text-sm font-medium text-muted md:flex">
+        <nav className="hidden items-center gap-7 md:flex">
           {LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={link.href === active ? "text-accent" : "hover:text-ink"}
+              className={`text-[15px] font-semibold ${link.href === active ? "text-brand" : "text-muted-strong hover:text-ink"}`}
             >
               {t(link.labelKey)}
             </Link>
           ))}
+          <Link
+            href="/login"
+            className="flex h-11 items-center rounded-full bg-brand px-5 text-sm font-extrabold text-white transition hover:bg-brand-hover"
+          >
+            {t("common.logIn")}
+          </Link>
           <LanguageSwitcher />
         </nav>
 
@@ -40,7 +46,7 @@ export function PublicHeader({ active }: { active?: (typeof LINKS)[number]["href
           onClick={() => setMenuOpen((open) => !open)}
           aria-expanded={menuOpen}
           aria-label={t("common.menu")}
-          className="flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink md:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-line-strong text-ink md:hidden"
         >
           <svg
             viewBox="0 0 20 20"
@@ -56,17 +62,20 @@ export function PublicHeader({ active }: { active?: (typeof LINKS)[number]["href
       </div>
 
       {menuOpen && (
-        <nav className="mt-4 flex flex-col items-start gap-4 text-sm font-medium text-muted md:hidden">
+        <nav className="mx-auto flex w-full max-w-[1240px] flex-col items-start gap-4 border-t border-line py-4 text-[15px] font-semibold text-muted-strong md:hidden">
           {LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               onClick={() => setMenuOpen(false)}
-              className={link.href === active ? "text-accent" : "hover:text-ink"}
+              className={`text-[15px] font-semibold ${link.href === active ? "text-brand" : "text-muted-strong hover:text-ink"}`}
             >
               {t(link.labelKey)}
             </Link>
           ))}
+          <Link href="/login" onClick={() => setMenuOpen(false)} className="text-brand">
+            {t("common.logIn")}
+          </Link>
           <LanguageSwitcher />
         </nav>
       )}

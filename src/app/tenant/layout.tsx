@@ -1,21 +1,21 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useRequireRole } from "@/hooks/useRequireRole";
+import { useRequireAccount } from "@/hooks/useRequireAccount";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { RoleNav } from "@/components/RoleNav";
+import { AppHeader } from "@/components/AppHeader";
 
 export default function TenantLayout({ children }: { children: ReactNode }) {
-  const { ready } = useRequireRole("tenant");
+  const { ready } = useRequireAccount();
   const { t } = useLanguage();
 
   if (!ready) {
-    return <p className="px-6 py-10 sm:py-16 text-center text-muted">{t("common.loading")}</p>;
+    return <p className="px-6 py-10 text-center text-muted sm:py-16">{t("common.loading")}</p>;
   }
 
   return (
     <div className="flex flex-1 flex-col">
-      <RoleNav role="tenant" />
+      <AppHeader context="renter" />
       <div className="flex flex-1 flex-col">{children}</div>
     </div>
   );

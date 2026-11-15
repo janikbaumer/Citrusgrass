@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp, type FirebaseOptions } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore, type Firestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 const firebaseConfig: FirebaseOptions = {
@@ -18,5 +18,21 @@ const firebaseConfig: FirebaseOptions = {
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+// ignoreUndefinedProperties: many forms build optional fields as
+// `value || undefined` (listing details, search preferences, rental
+// history/references entries, property snapshots of listings without a
+// title), and Firestore otherwise rejects the whole write with
+// "Unsupported field value: undefined". Note an undefined top-level key in
+// updateDoc is now *skipped*, not cleared - to clear a field, write "" (see
+// property.ts) or replace the whole parent map.
+function createDb(): Firestore {
+  try {
+    return initializeFirestore(app, { ignoreUndefinedProperties: true });
+  } catch {
+    // Already initialized (e.g. dev hot-module reload re-running this file).
+    return getFirestore(app);
+  }
+}
+
+export const db = createDb();
 export const storage = getStorage(app);

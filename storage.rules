@@ -1,9 +1,12 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    // Uploads (create/update) require a confirmed email address, same as
+    // Firestore writes - see isVerified() in firestore.rules. Deletes stay
+    // open to the owner so an unverified account can still be removed.
     match /profile-pictures/{userId} {
       allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == userId
+      allow create, update: if request.auth != null && request.auth.token.email_verified == true && request.auth.uid == userId
         && request.resource.size < 5 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
       allow delete: if request.auth != null && request.auth.uid == userId;
@@ -16,7 +19,7 @@ service firebase.storage {
     // ever shared with them (see TenantSnapshot in src/lib/types.ts).
     match /debt-register-documents/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
-      allow write: if request.auth != null && request.auth.uid == userId
+      allow create, update: if request.auth != null && request.auth.token.email_verified == true && request.auth.uid == userId
         && request.resource.size < 10 * 1024 * 1024
         && (request.resource.contentType == 'application/pdf' || request.resource.contentType.matches('image/.*'));
       allow delete: if request.auth != null && request.auth.uid == userId;
@@ -24,7 +27,7 @@ service firebase.storage {
 
     match /id-documents/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
-      allow write: if request.auth != null && request.auth.uid == userId
+      allow create, update: if request.auth != null && request.auth.token.email_verified == true && request.auth.uid == userId
         && request.resource.size < 10 * 1024 * 1024
         && (request.resource.contentType == 'application/pdf' || request.resource.contentType.matches('image/.*'));
       allow delete: if request.auth != null && request.auth.uid == userId;
@@ -32,7 +35,15 @@ service firebase.storage {
 
     match /salary-statements/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
-      allow write: if request.auth != null && request.auth.uid == userId
+      allow create, update: if request.auth != null && request.auth.token.email_verified == true && request.auth.uid == userId
+        && request.resource.size < 10 * 1024 * 1024
+        && (request.resource.contentType == 'application/pdf' || request.resource.contentType.matches('image/.*'));
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /employment-confirmations/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if request.auth != null && request.auth.token.email_verified == true && request.auth.uid == userId
         && request.resource.size < 10 * 1024 * 1024
         && (request.resource.contentType == 'application/pdf' || request.resource.contentType.matches('image/.*'));
       allow delete: if request.auth != null && request.auth.uid == userId;

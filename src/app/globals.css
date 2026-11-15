@@ -2,7 +2,7 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #263a1f;
+  --foreground: #1c1d1b;
   color-scheme: light;
 }
 
@@ -10,49 +10,71 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* "Zest" palette - citrus lime accent on a fresh, grassy ground. */
-  --color-bg: #fbfaf2;
-  --color-surface: #ffffff;
-  --color-ink: #263a1f;
-  --color-muted: #74836a;
-  --color-line: #e2e6d3;
-  --color-accent: #8bc53f;
-  --color-accent-hover: #77ac33;
-  --color-accent-ink: #1c2b15;
+  /* Palette from the design canvas export (see .design-ref/, extracted
+     from "Citrusgrass — Profile & Home.html"): a deep forest green with a
+     lime accent on white, replacing the earlier "Zest" palette. Token
+     names are unchanged from that palette wherever the role matched, so
+     existing components pick the new colours up without edits. */
+  --color-bg: #ffffff;
+  --color-surface: #f3f6f1;
+  --color-ink: #141614;
+  --color-ink-soft: #1c1d1b;
+  --color-brand: #2b4a33;
+  --color-brand-hover: #1f3626;
+  --color-brand-ink: #1f3626;
+  --color-accent: #d7f26b;
+  --color-accent-hover: #b9de4b;
+  --color-accent-soft: #e3f5a6;
+  --color-accent-ink: #1f3626;
+  --color-muted: #6e726b;
+  --color-muted-strong: #585c56;
+  --color-body: #42463f;
+  --color-line: #e3e9e0;
+  --color-line-strong: #d9ded7;
+  --color-control: #cfd3cb;
   --color-good: #2f7d5f;
-  --color-good-bg: #e2f0ea;
-  --color-danger: #d9622e;
-  --color-danger-bg: #f7e3d6;
+  --color-good-bg: #cfe3d3;
+  --color-danger: #8a5a1f;
+  --color-danger-bg: #e6dec6;
 
-  --shadow-warm: 0 12px 28px -18px rgba(38, 58, 31, 0.45);
-  --shadow-warm-sm: 0 8px 18px -14px rgba(38, 58, 31, 0.4);
+  --shadow-warm: 0 12px 28px -18px rgba(20, 22, 20, 0.35);
+  --shadow-warm-sm: 0 8px 18px -14px rgba(20, 22, 20, 0.3);
 
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-instrument-sans);
+  --font-display: var(--font-bricolage);
   --font-mono: var(--font-geist-mono);
+
+  --radius-card: 28px;
+  --radius-tile: 14px;
 }
 
 /* This app is designed light-only - no page wraps its content in a
-   dark-aware card, so it always renders with the Zest palette
+   dark-aware card, so it always renders with the palette above
    regardless of OS theme, rather than partially and unreliably
    supporting dark mode. */
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-instrument-sans), "Helvetica Neue", Helvetica, sans-serif;
 }
 
-/* The page background is plain white (see `body` above) - these two
-   classes keep the decorative green/lime glow scoped to the header and
-   footer bars instead of painting the whole page, layered as
-   background-image so they sit on top of an element's own
-   background-color (e.g. RoleNav's bg-surface) rather than replacing it. */
+/* The design sets every display heading in Bricolage Grotesque at heavy
+   weights with tight tracking - applied through this one utility rather
+   than repeated on each heading. */
+.font-display {
+  font-family: var(--font-bricolage), var(--font-instrument-sans), sans-serif;
+  letter-spacing: -0.04em;
+}
+
+/* The decorative green/lime glow used behind the profile and marketing
+   cover bands. */
 .zest-glow-top {
   background-image:
-    radial-gradient(240px circle at 8% -60%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 70%),
-    radial-gradient(200px circle at 96% 140%, color-mix(in srgb, var(--color-good) 16%, transparent), transparent 70%);
+    radial-gradient(240px circle at 8% -60%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 70%),
+    radial-gradient(200px circle at 96% 140%, color-mix(in srgb, var(--color-brand) 22%, transparent), transparent 70%);
 }
 
 .zest-glow-bottom {
   background-image:
-    radial-gradient(320px circle at 50% 220%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 70%);
+    radial-gradient(320px circle at 50% 220%, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 70%);
 }

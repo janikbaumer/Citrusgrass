@@ -45,3 +45,7 @@ backend/__pycache__/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Extracted artboards from the design canvas export, kept as a local
+# implementation reference only (the source .html export is tracked).
+/.design-ref

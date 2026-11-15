@@ -18,6 +18,7 @@ import {
   formatPropertySummary,
   formatViewingSlotTime,
   getTenantStatusLabels,
+  isAcceptingApplications,
 } from "@/lib/types";
 import type { Application, Property, ViewingSlot } from "@/lib/types";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -25,7 +26,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 export default function RequestDatePageClient() {
   const params = useParams<{ propertyId: string }>();
   const propertyId = params.propertyId;
-  const { user, profile, loading, signOut } = useAuth();
+  const { user, profile, loading } = useAuth();
   const { t, language } = useLanguage();
   const tenantStatusLabels = getTenantStatusLabels(t);
 
@@ -51,7 +52,9 @@ export default function RequestDatePageClient() {
   }, [propertyId]);
 
   useEffect(() => {
-    if (!user || !profile || profile.role !== "tenant") return;
+    // Roles are merged, so the only account that cannot apply here is
+    // the one that published the listing.
+    if (!user || !profile) return;
     findExistingApplication(propertyId, user.uid).then(setExistingApplication);
   }, [propertyId, user, profile]);
 
@@ -103,6 +106,7 @@ export default function RequestDatePageClient() {
 
   const next = `/requestdate/${propertyId}`;
   const openSlots = slots.filter((slot) => slot.bookedCount < slot.capacity);
+  const isOwnListing = !!user && property.ownerId === user.uid;
 
   return (
     <>
@@ -147,33 +151,35 @@ export default function RequestDatePageClient() {
           </div>
         )}
 
-        {user && profile && profile.role !== "tenant" && (
+        {user && profile && isOwnListing && (
           <div className="space-y-3">
-            <p className="text-ink">{t("apply.wrongRole")}</p>
-            <button
-              onClick={() => signOut()}
-              className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:bg-bg"
+            <p className="text-ink">{t("apply.ownListing")}</p>
+            <Link
+              href={`/landlord/properties/${propertyId}`}
+              className="inline-block rounded-full bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-hover"
             >
-              {t("apply.logOut")}
-            </button>
+              {t("apply.viewApplicants")}
+            </Link>
           </div>
         )}
 
-        {user && profile && profile.role === "tenant" && existingApplication === undefined && (
+        {user && profile && !isOwnListing && existingApplication === undefined && (
           <p className="text-muted">{t("apply.checkingStatus")}</p>
         )}
 
         {user &&
           profile &&
-          profile.role === "tenant" &&
+          !isOwnListing &&
           existingApplication === null &&
-          property.status === "rented" && <p className="text-ink">{t("apply.propertyRented")}</p>}
+          !isAcceptingApplications(property.status) && (
+            <p className="text-ink">{t("apply.propertyUnavailable")}</p>
+          )}
 
         {user &&
           profile &&
-          profile.role === "tenant" &&
+          !isOwnListing &&
           existingApplication === null &&
-          property.status !== "rented" &&
+          isAcceptingApplications(property.status) &&
           (openSlots.length > 0 ? (
             <div className="space-y-2 text-left">
               <p className="text-center text-ink">{t("apply.chooseViewing")}</p>
@@ -208,7 +214,7 @@ export default function RequestDatePageClient() {
             <p className="text-muted">{t("apply.noOpenSlots")}</p>
           ))}
 
-        {user && profile && profile.role === "tenant" && existingApplication && (
+        {user && profile && !isOwnListing && existingApplication && (
           <div className="space-y-2">
             <p className="text-ink">
               {t(

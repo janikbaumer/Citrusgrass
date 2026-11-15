@@ -74,10 +74,10 @@ export function DocumentUploadField({
 
   return (
     <div>
-      <span className="mb-1 block text-sm font-medium text-ink">{label}</span>
+      <span className="mb-1.5 block text-[13px] font-semibold text-body">{label}</span>
 
       {hasDocument ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm">
           <svg
             viewBox="0 0 20 20"
             fill="none"
@@ -85,17 +85,17 @@ export function DocumentUploadField({
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="h-4 w-4 shrink-0 text-good"
+            className="h-4 w-4 shrink-0 text-brand"
           >
             <path d="M4 10.5 8 14.5 16 6" />
           </svg>
-          <span className="text-good">{availableLabel}</span>
+          <span className="font-semibold text-brand">{availableLabel}</span>
           <span className="ml-auto flex gap-3">
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={uploading}
-              className="text-xs font-medium text-accent underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-full border border-line-strong px-3 py-1 text-xs font-bold text-brand transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
             >
               {t("tenantProfile.replaceDocument")}
             </button>
@@ -103,7 +103,7 @@ export function DocumentUploadField({
               type="button"
               onClick={handleRemove}
               disabled={uploading}
-              className="text-xs font-medium text-danger underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-full px-3 py-1 text-xs font-bold text-muted transition hover:text-danger disabled:cursor-not-allowed disabled:opacity-60"
             >
               {t("tenantProfile.removeDocument")}
             </button>
@@ -114,7 +114,7 @@ export function DocumentUploadField({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink transition hover:bg-bg disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-xl border border-dashed border-line-strong bg-white px-4 py-3 text-sm font-semibold text-brand transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-60"
         >
           {uploading ? t("common.saving") : t("tenantProfile.uploadDocument")}
         </button>

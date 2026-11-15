@@ -1,23 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { collection, getDocs, orderBy, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { formatPropertyAddress, formatPropertySummary } from "@/lib/types";
-import type { Property } from "@/lib/types";
+import type { Property, PropertyType } from "@/lib/types";
 import { SiteHeader } from "@/components/SiteHeader";
 import { EmptyStateIllustration } from "@/components/illustrations/EmptyStateIllustration";
+import { PropertyCard } from "@/components/PropertyCard";
 
-export default function BrowsePage() {
+function BrowseResults() {
   const { t } = useLanguage();
   const [properties, setProperties] = useState<Property[] | null>(null);
 
-  const [city, setCity] = useState("");
-  const [minRooms, setMinRooms] = useState("");
+  // Pre-fills from the dashboard's search bar, which links here with plain
+  // query params - read once as the initial state, same pattern as
+  // src/app/login/page.tsx's `next` param.
+  const searchParams = useSearchParams();
+  const [city, setCity] = useState(searchParams.get("city") ?? "");
+  const [type, setType] = useState<PropertyType | "">((searchParams.get("type") as PropertyType) || "");
+  const [minRooms, setMinRooms] = useState(searchParams.get("minRooms") ?? "");
   const [maxRooms, setMaxRooms] = useState("");
-  const [minRent, setMinRent] = useState("");
+  const [minRent, setMinRent] = useState(searchParams.get("minRent") ?? "");
   const [maxRent, setMaxRent] = useState("");
   const [minSize, setMinSize] = useState("");
   const [maxSize, setMaxSize] = useState("");
@@ -50,6 +55,7 @@ export default function BrowsePage() {
   // page needs simultaneous rent- and size-range filtering.
   const filtered = (properties ?? []).filter((property) => {
     if (city && !property.city.toLowerCase().includes(city.toLowerCase())) return false;
+    if (type && (property.type ?? "apartment") !== type) return false;
     if (minRooms && property.rooms < Number(minRooms)) return false;
     if (maxRooms && property.rooms > Number(maxRooms)) return false;
     if (minRent && property.rent < Number(minRent)) return false;
@@ -63,21 +69,38 @@ export default function BrowsePage() {
     <>
       <SiteHeader active="/browse" />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10 sm:py-16">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10 sm:py-16">
         <h1 className="mb-6 text-2xl font-semibold">{t("browse.title")}</h1>
 
         <div className="mb-8 space-y-4 rounded-2xl bg-surface p-4 shadow-warm-sm">
-          <div>
-            <label htmlFor="filterCity" className="mb-1 block text-sm font-medium text-ink">
-              {t("property.city")}
-            </label>
-            <input
-              id="filterCity"
-              type="text"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="filterCity" className="mb-1 block text-sm font-medium text-ink">
+                {t("property.city")}
+              </label>
+              <input
+                id="filterCity"
+                type="text"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
+              />
+            </div>
+            <div>
+              <label htmlFor="filterType" className="mb-1 block text-sm font-medium text-ink">
+                {t("property.type")}
+              </label>
+              <select
+                id="filterType"
+                value={type}
+                onChange={(e) => setType(e.target.value as PropertyType | "")}
+                className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
+              >
+                <option value="">{t("dashboard.typeAny")}</option>
+                <option value="apartment">{t("property.typeApartment")}</option>
+                <option value="room">{t("property.typeRoom")}</option>
+              </select>
+            </div>
           </div>
 
           <div className="grid grid-cols-3 gap-4">
@@ -160,20 +183,20 @@ export default function BrowsePage() {
           </div>
         )}
 
-        <ul className="space-y-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((property) => (
-            <li key={property.id}>
-              <Link
-                href={`/requestdate/${property.id}`}
-                className="block rounded-2xl bg-surface p-4 shadow-warm-sm transition hover:shadow-warm"
-              >
-                <p className="font-medium">{formatPropertyAddress(property)}</p>
-                <p className="text-sm text-muted">{formatPropertySummary(property)}</p>
-              </Link>
-            </li>
+            <PropertyCard key={property.id} property={property} href={`/apply/${property.id}`} />
           ))}
-        </ul>
+        </div>
       </main>
     </>
+  );
+}
+
+export default function BrowsePage() {
+  return (
+    <Suspense fallback={null}>
+      <BrowseResults />
+    </Suspense>
   );
 }

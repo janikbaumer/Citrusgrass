@@ -1,8 +1,20 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Email/password accounts must confirm their address (the link from
+    // /verify-email) before they can write anything; Google sign-ins are
+    // verified from the start. This is the real enforcement behind the
+    // client-side EmailVerificationGuard. Reads and deletes stay
+    // unrestricted by it, so an unverified user can still delete their
+    // own account. Owner-only writes on existing properties/applications
+    // don't need it: only a verified user could have created them.
+    function isVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, delete: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if isVerified() && request.auth.uid == userId;
     }
 
     match /properties/{propertyId} {
@@ -16,7 +28,7 @@ service cloud.firestore {
       allow get: if true;
       allow list: if (request.auth != null && request.auth.uid == resource.data.ownerId)
         || (resource.data.isPubliclyListed == true && resource.data.status == "active");
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.ownerId;
+      allow create: if isVerified() && request.auth.uid == request.resource.data.ownerId;
       allow update, delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
 
       match /viewingSlots/{slotId} {
@@ -36,7 +48,8 @@ service cloud.firestore {
         allow update: if request.auth != null && (
           request.auth.uid ==
             get(/databases/$(database)/documents/properties/$(propertyId)).data.ownerId ||
-          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bookedCount']) &&
+          (isVerified() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bookedCount']) &&
             request.resource.data.bookedCount == resource.data.bookedCount + 1 &&
             request.resource.data.bookedCount <= resource.data.capacity)
         );
@@ -49,7 +62,7 @@ service cloud.firestore {
       // owner's "applications for this property" query both work.
       allow read: if request.auth != null &&
         (request.auth.uid == resource.data.tenantId || request.auth.uid == resource.data.ownerId);
-      allow create: if request.auth != null &&
+      allow create: if isVerified() &&
         request.auth.uid == request.resource.data.tenantId &&
         request.resource.data.ownerId ==
           get(/databases/$(database)/documents/properties/$(request.resource.data.propertyId)).data.ownerId;
@@ -63,6 +76,9 @@ service cloud.firestore {
       //    request (submitApplication in src/lib/application.ts) - only
       //    allowed as the one-way viewing_requested -> application_received
       //    transition, and only `tenant`/`status`/`updatedAt` together.
+      //  - the tenant flipping their own "My applications" timeline flags
+      //    (confirmViewingByTenant / setApplicationArchived in
+      //    src/lib/application.ts) - one flag field at a time.
       allow update: if request.auth != null && (
         request.auth.uid == resource.data.ownerId ||
         (request.auth.uid == resource.data.tenantId &&
@@ -70,7 +86,11 @@ service cloud.firestore {
         (request.auth.uid == resource.data.tenantId &&
           resource.data.status == "viewing_requested" &&
           request.resource.data.status == "application_received" &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tenant', 'status', 'updatedAt']))
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tenant', 'status', 'updatedAt'])) ||
+        (request.auth.uid == resource.data.tenantId &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewingConfirmedByTenant'])) ||
+        (request.auth.uid == resource.data.tenantId &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['archivedByTenant']))
       );
       allow delete: if request.auth != null &&
         (request.auth.uid == resource.data.tenantId || request.auth.uid == resource.data.ownerId);

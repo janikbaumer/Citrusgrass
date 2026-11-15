@@ -1,252 +1,86 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { updateUserProfile } from "@/lib/user";
-import { resyncTenantSnapshot } from "@/lib/application";
+import { useTenantApplications } from "@/hooks/useTenantApplications";
 import { ProfileHeader } from "@/components/ProfileHeader";
-import { DocumentUploadField } from "@/components/DocumentUploadField";
+import { ProfileTab } from "@/components/profile/ProfileTab";
+import { ApplicationFormTab } from "@/components/profile/ApplicationFormTab";
+import { MyApplicationsTab } from "@/components/profile/MyApplicationsTab";
+import { MyListingsTab } from "@/components/profile/MyListingsTab";
+import { LookingForCard } from "@/components/profile/LookingForCard";
 import type { TranslationKey } from "@/lib/i18n/en";
-import type { UserProfile } from "@/lib/types";
 
-// The Firestore-stored `value` stays the original English string for
-// backwards compatibility with existing tenant profiles - only the
-// displayed label (`labelKey`) is translated.
-const SALARY_RANGES: { value: string; labelKey: TranslationKey }[] = [
-  { value: "Under $30,000", labelKey: "salaryRange.under30k" },
-  { value: "$30,000 - $50,000", labelKey: "salaryRange.30to50k" },
-  { value: "$50,000 - $75,000", labelKey: "salaryRange.50to75k" },
-  { value: "$75,000 - $100,000", labelKey: "salaryRange.75to100k" },
-  { value: "$100,000 - $150,000", labelKey: "salaryRange.100to150k" },
-  { value: "$150,000+", labelKey: "salaryRange.over150k" },
-  { value: "Prefer not to say", labelKey: "salaryRange.preferNotToSay" },
+type TabId = "profile" | "application-form" | "my-applications" | "my-listings";
+
+const TABS: { id: TabId; labelKey: TranslationKey }[] = [
+  { id: "profile", labelKey: "profileTabs.profile" },
+  { id: "application-form", labelKey: "profileTabs.applicationForm" },
+  { id: "my-applications", labelKey: "profileTabs.myApplications" },
+  { id: "my-listings", labelKey: "profileTabs.myListings" },
 ];
 
-type DocumentFlag = "hasDebtRegisterDocument" | "hasIdDocument" | "hasSalaryStatement";
+function isTabId(value: string | null): value is TabId {
+  return TABS.some((tab) => tab.id === value);
+}
 
-export default function TenantProfilePage() {
-  const { user, profile } = useAuth();
+function TenantProfileTabs() {
+  const { profile } = useAuth();
+  const { user } = useAuth();
   const { t } = useLanguage();
+  const searchParams = useSearchParams();
+  const applications = useTenantApplications(user?.uid);
+  const activeTab: TabId = isTabId(searchParams.get("tab")) ? (searchParams.get("tab") as TabId) : "profile";
 
-  // The tenant layout only renders this page once `profile` is loaded, so
-  // these initial values are always accurate on first render.
-  const [firstName, setFirstName] = useState(profile?.firstName || "");
-  const [lastName, setLastName] = useState(profile?.lastName || "");
-  const [phone, setPhone] = useState(profile?.phone || "");
-  const [salaryRange, setSalaryRange] = useState(profile?.salaryRange || "");
-  const [about, setAbout] = useState(profile?.about || "");
-  const [jobTitle, setJobTitle] = useState(profile?.jobTitle || "");
-  const [hasDebtRegisterDocument, setHasDebtRegisterDocument] = useState(
-    !!profile?.hasDebtRegisterDocument
-  );
-  const [hasIdDocument, setHasIdDocument] = useState(!!profile?.hasIdDocument);
-  const [hasSalaryStatement, setHasSalaryStatement] = useState(!!profile?.hasSalaryStatement);
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  // Needed by four call sites (main save, plus one per document field) -
-  // overrides let a document handler reflect its own just-changed flag
-  // immediately, without waiting for React to commit the setState call.
-  function currentProfileFields(overrides?: Partial<Pick<UserProfile, DocumentFlag>>) {
-    return {
-      firstName,
-      lastName,
-      email: profile!.email,
-      phone,
-      salaryRange,
-      about,
-      jobTitle,
-      hasDebtRegisterDocument: overrides?.hasDebtRegisterDocument ?? hasDebtRegisterDocument,
-      hasIdDocument: overrides?.hasIdDocument ?? hasIdDocument,
-      hasSalaryStatement: overrides?.hasSalaryStatement ?? hasSalaryStatement,
-    };
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!user) return;
-    setSaving(true);
-    setSaved(false);
-    setError(null);
-    try {
-      await updateUserProfile(user.uid, { firstName, lastName, phone, salaryRange, about, jobTitle });
-      await resyncTenantSnapshot(user.uid, currentProfileFields());
-      setSaved(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("common.somethingWrong"));
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  function handleDocumentChange(flag: DocumentFlag, setFlag: (value: boolean) => void) {
-    return async (hasDocument: boolean) => {
-      if (!user) return;
-      await updateUserProfile(user.uid, { [flag]: hasDocument });
-      await resyncTenantSnapshot(user.uid, currentProfileFields({ [flag]: hasDocument }));
-      setFlag(hasDocument);
-    };
-  }
+  const activeApplications = (applications ?? []).filter(
+    (application) => !application.archivedByTenant && application.status !== "declined"
+  ).length;
 
   return (
-    <main className="mx-auto w-full max-w-lg px-6 py-10 sm:py-16">
-      <ProfileHeader role="tenant" />
+    <main className="mx-auto w-full max-w-[1240px] px-5 py-8 sm:px-8 sm:py-10 lg:px-12">
+      <div className="grid gap-7 lg:grid-cols-[1fr_320px] lg:items-start">
+        <div className="min-w-0">
+          <ProfileHeader activeApplications={activeApplications} />
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <section className="space-y-4 rounded-2xl bg-surface p-6 shadow-warm-sm">
-          <h2 className="text-lg font-semibold text-ink">{t("tenantProfile.personalInfoTitle")}</h2>
+          <nav className="mt-2 flex items-center gap-1 overflow-x-auto border-b border-line">
+            {TABS.map((tab) => (
+              <Link
+                key={tab.id}
+                href={`/tenant/profile?tab=${tab.id}`}
+                className={`flex h-13 shrink-0 items-center px-4 text-base transition ${
+                  activeTab === tab.id
+                    ? "font-bold text-brand shadow-[inset_0_-3px_0_var(--color-accent)]"
+                    : "font-semibold text-muted-strong hover:text-ink"
+                }`}
+              >
+                {t(tab.labelKey)}
+              </Link>
+            ))}
+          </nav>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="firstName" className="mb-1 block text-sm font-medium text-ink">
-                {t("field.firstName")}
-              </label>
-              <input
-                id="firstName"
-                type="text"
-                required
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-              />
-            </div>
-            <div>
-              <label htmlFor="lastName" className="mb-1 block text-sm font-medium text-ink">
-                {t("field.lastName")}
-              </label>
-              <input
-                id="lastName"
-                type="text"
-                required
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-              />
-            </div>
+          <div className="pt-7">
+            {activeTab === "profile" && <ProfileTab />}
+            {activeTab === "application-form" && <ApplicationFormTab />}
+            {activeTab === "my-applications" && <MyApplicationsTab />}
+            {activeTab === "my-listings" && <MyListingsTab />}
           </div>
 
-          <div>
-            <label htmlFor="jobTitle" className="mb-1 block text-sm font-medium text-ink">
-              {t("tenantProfile.jobTitle")}
-            </label>
-            <input
-              id="jobTitle"
-              type="text"
-              value={jobTitle}
-              onChange={(e) => setJobTitle(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-            />
-          </div>
+          {!profile && <p className="text-muted">{t("common.loading")}</p>}
+        </div>
 
-          <div>
-            <label htmlFor="email" className="mb-1 block text-sm font-medium text-ink">
-              {t("field.email")}
-            </label>
-            <input
-              id="email"
-              type="email"
-              disabled
-              value={profile?.email || ""}
-              className="w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm text-muted"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="phone" className="mb-1 block text-sm font-medium text-ink">
-              {t("field.phone")}
-            </label>
-            <input
-              id="phone"
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="salaryRange" className="mb-1 block text-sm font-medium text-ink">
-              {t("tenantProfile.salaryRange")}
-            </label>
-            <select
-              id="salaryRange"
-              value={salaryRange}
-              onChange={(e) => setSalaryRange(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-            >
-              <option value="">{t("tenantProfile.selectRange")}</option>
-              {SALARY_RANGES.map((range) => (
-                <option key={range.value} value={range.value}>
-                  {t(range.labelKey)}
-                </option>
-              ))}
-            </select>
-          </div>
-        </section>
-
-        <section className="space-y-4 rounded-2xl bg-surface p-6 shadow-warm-sm">
-          <h2 className="text-lg font-semibold text-ink">{t("tenantProfile.aboutMeTitle")}</h2>
-
-          <div>
-            <label htmlFor="about" className="mb-1 block text-sm font-medium text-ink">
-              {t("tenantProfile.about")}
-            </label>
-            <textarea
-              id="about"
-              rows={4}
-              value={about}
-              onChange={(e) => setAbout(e.target.value)}
-              className="w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm focus:border-accent focus:outline-none"
-            />
-          </div>
-        </section>
-
-        {user && (
-          <section className="space-y-4 rounded-2xl bg-surface p-6 shadow-warm-sm">
-            <h2 className="text-lg font-semibold text-ink">{t("tenantProfile.documentsTitle")}</h2>
-
-            <DocumentUploadField
-              uid={user.uid}
-              type="debt-register-documents"
-              label={t("tenantProfile.debtRegisterLabel")}
-              availableLabel={t("pipelineBoard.debtRegisterAvailable")}
-              hasDocument={hasDebtRegisterDocument}
-              onChange={handleDocumentChange("hasDebtRegisterDocument", setHasDebtRegisterDocument)}
-            />
-
-            <DocumentUploadField
-              uid={user.uid}
-              type="id-documents"
-              label={t("tenantProfile.idDocumentLabel")}
-              availableLabel={t("pipelineBoard.idDocumentAvailable")}
-              hasDocument={hasIdDocument}
-              onChange={handleDocumentChange("hasIdDocument", setHasIdDocument)}
-            />
-
-            <DocumentUploadField
-              uid={user.uid}
-              type="salary-statements"
-              label={t("tenantProfile.salaryStatementLabel")}
-              availableLabel={t("pipelineBoard.salaryStatementAvailable")}
-              hasDocument={hasSalaryStatement}
-              onChange={handleDocumentChange("hasSalaryStatement", setHasSalaryStatement)}
-            />
-          </section>
-        )}
-
-        {error && <p className="text-sm text-danger">{error}</p>}
-        {saved && !error && <p className="text-sm text-good">{t("common.saved")}</p>}
-
-        <button
-          type="submit"
-          disabled={saving}
-          className="w-full rounded-full bg-accent px-4 py-2.5 text-sm font-medium text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {saving ? t("common.saving") : t("common.save")}
-        </button>
-      </form>
+        <LookingForCard />
+      </div>
     </main>
+  );
+}
+
+export default function TenantProfilePage() {
+  return (
+    <Suspense fallback={null}>
+      <TenantProfileTabs />
+    </Suspense>
   );
 }
