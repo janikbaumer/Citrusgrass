@@ -38,7 +38,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // onIdTokenChanged (a superset of onAuthStateChanged) so a forced
     // token refresh in refreshUser() also lands here.
-    const unsubscribeAuth = onIdTokenChanged(auth, (firebaseUser) => {
+    let refreshedForUid: string | null = null;
+    const unsubscribeAuth = onIdTokenChanged(auth, async (firebaseUser) => {
+      // Firebase reloads the user's profile on startup (so emailVerified
+      // flips to true once they've clicked the link) but keeps serving the
+      // cached ID token, whose email_verified claim can still say false for
+      // up to an hour. Security rules check that claim, so without this a
+      // freshly verified user gets "Missing or insufficient permissions" on
+      // their very first write (creating their profile in /onboarding).
+      // Force one refresh per uid before reporting them as verified.
+      if (firebaseUser?.emailVerified && refreshedForUid !== firebaseUser.uid) {
+        try {
+          const { claims } = await firebaseUser.getIdTokenResult();
+          if (claims.email_verified !== true) {
+            refreshedForUid = firebaseUser.uid;
+            await firebaseUser.getIdToken(true);
+          }
+        } catch {
+          // Offline etc. - fall through with what we have; the token
+          // refreshes on its own within the hour.
+        }
+      }
       setUser(firebaseUser);
       setEmailVerified(firebaseUser?.emailVerified ?? false);
       setAuthResolved(true);
